@@ -1,0 +1,46 @@
+# L5 V1.1.0（2026-11-26 起模擬，原上架版，＝ v19.20 ＋ 2027 假日表）參數（＝ .pla 預設值；載入時自動比對，不一致即紅燈）
+pla = "strategies/live_simulation/L5_BreakoutLong/L5_BreakoutLong.pla"
+mc_load_name = "STRATEGY_WILLY_LONG_BREAKOUT_C"
+
+[params]
+Lookback_Bars = 4
+Range_Shrink_Rate = 0.6
+Daily_MA_Len = 60
+Min_RR_Bull = 1.5
+ATR_Length = 35
+ATR_Stop_Mult = 4.5
+FrontRun_Ticks = 5
+Time_Stop_Bars = 31
+SL_Pct = 0
+ScaleOut_Percent = 0.4
+Trail_Start_Mult = 2.5
+MFE_ATR_Tier_1 = 3
+MFE_ATR_Tier_2 = 6
+MFE_ATR_Tier_3 = 10
+Weekly_MA_Fast = 20
+Weekly_MA_Slow = 60
+Freeze_SL_On = true
+Holiday_Flat_Time = 415
+Registry_Valid_Until = 1271231
+Manual_Kill_Switch = false
+Settlement_Flat_Time = 1230
+SP_Trigger_Pts = 100
+SP_Retain_Pct = 90
+Stop_Day_On = false
+Stop_Day_Pct = 30
+Stop_Min_Pts = 60
+Night_Only = false
+TP_Mode = 1
+TP_Room_Pct = 70
+TP_Day_Pct = 40
+Time_To_Trail_On = false
+RR_Mode = 1
+Min_RR_Mid = 0
+Lots_Ref = 2
+LM_Mode = 2
+LM_Trig_Pts = 450
+LM_Alpha = 0.4
+No_Fri_Night_Entry = false
+Def_DD_Pts = 0
+Def_Manual_Reset = false
+State_Start_Date = 1261005

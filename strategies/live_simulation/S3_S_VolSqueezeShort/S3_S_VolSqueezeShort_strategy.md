@@ -142,7 +142,7 @@ Cooldown_Days        = 1
 
 { Regime Filter - v1.7.3-FINAL }
 Use_Regime_Filter    = True
-Regime_FastMA        = 15      *** GA best ***
+Regime_FastMA        = 15      *** GA best ***   （2026-11-21 更正：MC 圖上實際是 Data3 240 分 K、60／160 根，約 13／34 個交易日；v0.1.0 預設已同步）
 Regime_SlowMA        = 40      *** v1.7.3-FINAL: revised from 80 to 40 (sharper regime split) ***
 Regime_BlockRange    = True    *** v1.7.3 NEW (band-reject 0.98-1.02) ***
 Regime_BlockWeakBull = True    *** band-reject 1.02-1.05 ***

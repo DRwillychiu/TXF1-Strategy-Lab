@@ -1,0 +1,218 @@
+"""L5_BreakoutLong V1.1.0（上架版，2026-11-19 起；＝ v19.20 ＋ 2027 假日表）—— 組裝檔。
+
+Data1 15 分、Data2 日 K、Data3 週 K（`quotes/mc_htf`，戳記照 MC）。順序照上架 .pla。
+規則全部在 modules：日線箱 `signals/daily_box`、雙腿計畫 `signals/breakout_legs`、
+損失記憶 `gates/loss_memory`、進場時段 `gates/session_windows`、停利與跑單 `exits/mfe_trail`、
+行事曆 `gates/basic.calendar_flags`。預設關閉的分支（Stop_Day_On、Night_Only、Time_To_Trail_On、
+No_Fri_Night_Entry、Def_DD_Pts、TP_Mode 2、RR_Mode 2/3、LM_Mode 1）照 .pla 寫進來。
+參數：`config/strategies/L5_v1.1.0.toml`（對上架 .pla 自動比對）。考題：`tests/test_port_l5_v110.py`。
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from txfcore.config.loader import load_strategy
+from txfcore.indicators.core import average, avg_true_range
+from txfcore.modules.exits.mfe_trail import ClosePeakStopProfit, mfe_trail_mult, runner_stop
+from txfcore.modules.gates.basic import calendar_flags, is_killed
+from txfcore.modules.gates.loss_memory import LossMemory
+from txfcore.modules.gates.session_windows import l5_entry_allowed
+from txfcore.modules.signals.breakout_legs import entry_guard_distance, frozen_tp, leg_plan
+from txfcore.modules.signals.daily_box import HighLowInvalidatedBox
+from txfcore.strategies.base import PerSessionState, PerTradeState, Strategy, StrategyConfig, StrategyState
+from txfcore.types.orders import Decision, MarketPosition, OrderIntent, OrderType, ProtectiveStop, Side
+
+STRATEGY_NAME = "L5_BreakoutLong"
+VERSION = "V1.1.0"
+CONFIG = load_strategy("L5_v1.1.0")
+DEFAULT_PARAMS: dict = CONFIG["params"]
+BOT, MID = "BL_Entry_Bot", "BL_Entry_Mid"
+BPV = 200.0          # MC 報表口徑：大台（損失記憶的點數換算）
+
+
+@dataclass(slots=True)
+class L5PerTrade(PerTradeState):
+    def reset(self) -> None:
+        pass
+
+
+@dataclass(slots=True)
+class L5PerSession(PerSessionState):
+    box: HighLowInvalidatedBox = field(default_factory=HighLowInvalidatedBox)
+    lm: LossMemory = field(default_factory=LossMemory)
+    sp: ClosePeakStopProfit = field(default_factory=ClosePeakStopProfit)
+    hi_since: float = 0.0
+    trail_active: bool = False
+    sl_locked: bool = False
+    frozen_buf: float = 0.0
+    day_locked: bool = False
+    day_stop_dist: float = 0.0
+    tp_bot: float = 0.0
+    tp_mid: float = 0.0
+    time_trail: bool = False
+    sig_rng_pct: float = 0.0
+
+    def reset_position(self, prev_rng_pct: float) -> None:
+        self.hi_since = self.frozen_buf = self.day_stop_dist = self.tp_bot = self.tp_mid = 0.0
+        self.trail_active = self.sl_locked = self.day_locked = self.time_trail = False
+        self.sp.reset()
+        self.sig_rng_pct = prev_rng_pct
+
+
+class L5BreakoutLongV110(Strategy[L5PerTrade, L5PerSession]):
+    """15 分執行、日線箱體、週線 AND 濾網、純多、單腿 2 口、分批。"""
+
+    def __init__(self, config: StrategyConfig | None = None, static_settlement: bool = True) -> None:
+        self.static_settlement = static_settlement
+        cfg = config or StrategyConfig(name=STRATEGY_NAME, instrument="TXF",
+                                       holiday_flat_time=415, params=dict(DEFAULT_PARAMS))
+        for k, v in DEFAULT_PARAMS.items():
+            cfg.params.setdefault(k, v)
+        super().__init__(cfg)
+
+    def initial_state(self):
+        return StrategyState(per_trade=L5PerTrade(), per_session=L5PerSession())
+
+    def expected_trigger_range(self) -> tuple[int, int]:
+        return (94, 94)
+
+    def _o(self, d, state, view, label, side, ot, price=None, entry=None, qty=None):
+        d.add(OrderIntent(strategy=STRATEGY_NAME, label=label, side=side, order_type=ot, price=price,
+                          from_entry=entry, exit_quantity=qty, signal_date=view.mc_date,
+                          signal_time=view.mc_time, seq=state.next_seq()))
+
+    def _both(self, d, state, view, stem, ot, price=None, qty=None):
+        """每張出場單發兩張（Bot、Mid 各綁一條腿）。標籤 ＝ stem＋_Bot／_Mid。"""
+        self._o(d, state, view, stem + "_Bot", Side.SELL, ot, price, BOT, qty)
+        self._o(d, state, view, stem + "_Mid", Side.SELL, ot, price, MID, qty)
+
+    def on_bar(self, view, state):
+        p, ps = self.config.params, state.per_session
+        d1, d2, d3, pos, d = view.data1, view.data2, view.data3, view.position, Decision()
+        need2 = max(int(p["Daily_MA_Len"]), int(p["Lookback_Bars"]) + 1, 2)
+        need3 = max(int(p["Weekly_MA_Fast"]), int(p["Weekly_MA_Slow"]), 2)
+        if (d2 is None or d3 is None or len(d2) < need2 or len(d3) < need3
+                or len(d1) < int(p["ATR_Length"]) + 1):
+            state.prev_market_position = pos.market_position
+            return state, d
+        t, dte = view.mc_time, view.mc_date
+        mp = pos.market_position
+        close = d1.close[0]
+
+        holiday, registry_expired, settle = calendar_flags(dte, t, p["Registry_Valid_Until"], self.static_settlement)
+        kill = is_killed(p["Manual_Kill_Switch"], self.config.mc_manual_kill_switch)
+        allow = (l5_entry_allowed(dte, t, bool(p["Night_Only"]), bool(p["No_Fri_Night_Entry"]))
+                 and not (holiday or settle or kill))
+
+        ps.box.update(d2, int(p["Lookback_Bars"]), p["Range_Shrink_Rate"])
+        trend_up = d2.close[0] > average(d2.close, int(p["Daily_MA_Len"]))
+        atr = avg_true_range(d1, int(p["ATR_Length"]))
+        buf = atr * p["ATR_Stop_Mult"]
+        prev_rng_pct = (d2.high[1] - d2.low[1]) / d2.close[1] * 100 if d2.close[1] > 0 else 0.0
+        if mp is not MarketPosition.LONG:
+            ps.sig_rng_pct = prev_rng_pct
+        weekly_ok = (d3.close[0] > average(d3.close, int(p["Weekly_MA_Fast"]))
+                     and d3.close[0] > average(d3.close, int(p["Weekly_MA_Slow"])))
+
+        ps.lm.update(mp is MarketPosition.FLAT, pos.total_trades, pos.net_profit / BPV / max(p["Lots_Ref"], 1),
+                     dte, p["LM_Mode"], p["LM_Trig_Pts"], p["Def_DD_Pts"], bool(p["Def_Manual_Reset"]),
+                     p["State_Start_Date"])
+
+        if ps.box.valid:
+            top, btm = ps.box.top, ps.box.btm
+            mid = (top + btm) / 2
+            lp = leg_plan(top, btm, buf, ps.sig_rng_pct, p, d2.high[1] - d2.low[1], d3.high[1] - d3.low[1])
+            if mp is not MarketPosition.LONG:
+                d.protective = ProtectiveStop(strategy=STRATEGY_NAME, per_contract=True, signal_date=dte,
+                                              signal_time=t,
+                                              distance=entry_guard_distance(close, top, btm, buf, ps.sig_rng_pct, p))
+            if mp is MarketPosition.FLAT and allow and trend_up and weekly_ok:
+                min_rr_mid = p["Min_RR_Mid"] if p["Min_RR_Mid"] > 0 else p["Min_RR_Bull"]
+                ok_bot, ok_mid = ps.lm.legs_ok(p["LM_Mode"], p["LM_Alpha"], lp.plan_bot, lp.plan_mid)
+                if ok_bot and lp.rr_bot >= p["Min_RR_Bull"] and btm - buf < close < btm:
+                    self._o(d, state, view, BOT, Side.BUY, OrderType.STOP, btm)
+                if ok_mid and lp.rr_mid >= min_rr_mid and mid - buf < close < mid:
+                    self._o(d, state, view, MID, Side.BUY, OrderType.STOP, mid)
+            if mp is MarketPosition.LONG:
+                self._in_position(view, state, d, p, ps, pos, close, d1.high[0], atr, buf, top, btm, mid,
+                                  kill, registry_expired, holiday, settle)
+        elif mp is MarketPosition.LONG:
+            self._both(d, state, view, "BL_BreakExit", OrderType.MARKET)
+
+        if mp is MarketPosition.FLAT:
+            ps.reset_position(prev_rng_pct)
+        state.prev_market_position = pos.market_position
+        return state, d
+
+    def _in_position(self, view, state, d, p, ps, pos, close, high, atr, buf, top, btm, mid,
+                     kill, registry_expired, holiday, settle):
+        t, ep = view.mc_time, pos.entry_price
+        if ps.hi_since == 0:
+            ps.hi_since = ep
+        ps.hi_since = max(ps.hi_since, high)
+        mfe = ps.hi_since - ep
+        tiers = (atr * p["MFE_ATR_Tier_1"], atr * p["MFE_ATR_Tier_2"], atr * p["MFE_ATR_Tier_3"])
+        if high > top + atr * p["Trail_Start_Mult"]:
+            ps.trail_active = True
+        if p["Freeze_SL_On"] and not ps.sl_locked:
+            ps.frozen_buf, ps.sl_locked = atr * p["ATR_Stop_Mult"], True
+        if not ps.day_locked:
+            ps.day_stop_dist = max(ep * ps.sig_rng_pct * p["Stop_Day_Pct"] / 10000, max(p["Stop_Min_Pts"], 1.0))
+            ps.tp_bot, ps.tp_mid = frozen_tp(ep, top, btm, ps.sig_rng_pct, p)
+            ps.day_locked = True
+        ps.sp.update(close, ep, p["SP_Trigger_Pts"], p["SP_Retain_Pct"])
+        sp_armed, sp_floor = ps.sp.armed, ps.sp.floor
+        scale = round(pos.max_contracts * p["ScaleOut_Percent"])
+        if pos.max_contracts > 1 and scale == 0:
+            scale = 1
+
+        # 強制出場：Kill > 登錄表到期 > 假日 > 結算，兩腿都發；這一根不再發其他出場單
+        hol = holiday and t >= p["Holiday_Flat_Time"]
+        stl = settle and t >= p["Settlement_Flat_Time"]
+        if kill or registry_expired or hol or stl:
+            stem = ("BL_Kill" if kill else "BL_RegistryEnd" if registry_expired
+                    else "BL_Holiday" if hol else "BL_Settlement")
+            self._both(d, state, view, stem, OrderType.MARKET)
+            return
+
+        cur, mx = pos.current_contracts, pos.max_contracts
+        if p["Time_To_Trail_On"] and cur == mx and pos.bars_since_entry >= p["Time_Stop_Bars"] and close > ep:
+            ps.time_trail = True
+        if ps.time_trail:
+            tt = max(ep, ps.hi_since - atr * mfe_trail_mult(mfe, *tiers))
+            if sp_armed and sp_floor > tt:
+                tt = sp_floor
+            if close <= tt:
+                self._both(d, state, view, "BL_TTMkt", OrderType.MARKET, qty=cur)
+            else:
+                self._both(d, state, view, "BL_TTrail", OrderType.STOP, tt, qty=cur)
+
+        if cur == mx:                                       # 第一段：全倉
+            tpb, tpm = (ps.tp_bot, ps.tp_mid) if p["TP_Mode"] > 0 else \
+                (mid - p["FrontRun_Ticks"], top - p["FrontRun_Ticks"])
+            if scale > 0:
+                self._o(d, state, view, "BL_TP_Bot", Side.SELL, OrderType.LIMIT, tpb, BOT, scale)
+                self._o(d, state, view, "BL_TP_Mid", Side.SELL, OrderType.LIMIT, tpm, MID, scale)
+            b = ps.frozen_buf if (p["Freeze_SL_On"] and ps.sl_locked) else buf
+            bot_stop, mid_stop = btm - b, mid - b
+            if p["Stop_Day_On"]:
+                bot_stop = mid_stop = ep - ps.day_stop_dist
+            if p["SL_Pct"] > 0:
+                f = ep * (1 - p["SL_Pct"] / 100)
+                bot_stop, mid_stop = max(bot_stop, f), max(mid_stop, f)
+            if not ps.time_trail:
+                if sp_armed and sp_floor > bot_stop:
+                    self._o(d, state, view, "BL_SP1_Bot", Side.SELL, OrderType.STOP, sp_floor, BOT, cur)
+                else:
+                    self._o(d, state, view, "BL_SL_Bot", Side.SELL, OrderType.STOP, bot_stop, BOT, cur)
+                if sp_armed and sp_floor > mid_stop:
+                    self._o(d, state, view, "BL_SP1_Mid", Side.SELL, OrderType.STOP, sp_floor, MID, cur)
+                else:
+                    self._o(d, state, view, "BL_SL_Mid", Side.SELL, OrderType.STOP, mid_stop, MID, cur)
+            if pos.bars_since_entry >= p["Time_Stop_Bars"] and not ps.time_trail:
+                self._both(d, state, view, "BL_TimeExit", OrderType.MARKET)
+
+        if cur < mx and not ps.time_trail:                  # 第二段：跑單
+            dyn = ps.hi_since - atr * mfe_trail_mult(mfe, *tiers)
+            stem, px = runner_stop(ps.trail_active, dyn, ep, sp_armed, sp_floor)
+            self._both(d, state, view, stem, OrderType.STOP, px, cur)

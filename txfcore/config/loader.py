@@ -44,3 +44,20 @@ def check_against_pla(cfg: dict) -> list[str]:
     bad += [f"{k}: 設定 {params[k]} ≠ .pla {v}" for k, v in pla.items()
             if k in params and (params[k] != v if isinstance(v, bool) else float(params[k]) != v)]
     return bad
+
+
+def pla_orders(pla_path: str | Path) -> set[tuple[str, str, str]]:
+    """解析 .pla 的每一句下單（先去掉註解）→ {(訊號名稱, Buy／SellShort／Sell／BuyToCover, Stop／Limit／Market)}。
+    有 SetStopLoss 就另加一列 ("Stop Loss", "SetStopLoss", "EngineStop")。給下單表考題用。"""
+    txt = (ROOT / pla_path).read_text(encoding="utf-8", errors="replace")
+    txt = re.sub(r"//[^\n]*", "", re.sub(r"\{.*?\}", "", txt, flags=re.S))
+    out = set()
+    # 一句下單 ＝ 動作 ("名稱") … 到第一個獨立的 Stop／Limit／Market 為止
+    # （else-if 鏈中間沒有分號，不能用分號切；L6 寫成 sell short、buy to cover，中間有空白）
+    pat = r'\b(buy\s*to\s*cover|sell\s*short|buy|sell)\s*\(\s*"([^"]+)"\s*\).*?\b(stop|limit|market)\b'
+    names = {"buytocover": "BuyToCover", "sellshort": "SellShort", "buy": "Buy", "sell": "Sell"}
+    for act, label, kind in re.findall(pat, txt, re.I | re.S):
+        out.add((label, names[re.sub(r"\s+", "", act).lower()], kind.capitalize()))
+    if re.search(r"\bSetStopLoss\s*\(", txt, re.I):
+        out.add(("Stop Loss", "SetStopLoss", "EngineStop"))
+    return out

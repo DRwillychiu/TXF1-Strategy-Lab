@@ -27,11 +27,21 @@
 3. #9 防漏單：每天對帳（MC＝下單大師＝凱基）；心跳 TG
 
 > 分工（Willy 11/16 15:56）：整個專案改在 Claude Code 推進（含已上架 L1–L5 與 MA空）；交接：`docs/ops/handoff_claude_code_20261116.md`。推送前先 `git pull`。
+> 報價模組驗證（11/23）：`docs/ops/quotes_verify_20261123/quotes_verify_20261123.md`（合成 K 棒對 MC 匯出檔、1 分 K 對凱基逐筆）。
+> 對話分工（11/22）：台指_上架策略＝總對話，各策略一個對話：`docs/ops/strategy_sessions_20261122.md`。
+> 子對話復盤＋CLAUDE.md／skill 稽核（11/26，提案待裁決）：`docs/ops/retro_20261126/RETRO_sessions_20261126.md`。
+> 七支策略體檢表（11/26；修法是提案）：`docs/ops/tearsheet_20261126/TEARSHEET_L1-L6_S3S_20261126.md`，標準 `docs/ops/tearsheet_20261126/TEARSHEET_criteria_20261126.md`。
+> 組合優化規格與配置層回測（11/26；採用固定口數 B）：`docs/specs/PORTFOLIO_OPT_SPEC_v0.1_20261126.md`、`docs/specs/PORTFOLIO_OPT_SPEC_v0.2_addendum_20261126.md`、`docs/ops/alloc_20261126/ALLOC_backtest_20261126.md`。
+> L5 降為模擬＋優化結果（11/26；四個改法都不通過，進場點沒有優勢）：`docs/ops/l5_opt_20261126/L5_OPT_report_20261126.md`，標準 `docs/ops/l5_opt_20261126/L5_OPT_criteria_20261126.md`，決定 `docs/decisions/l5_demote_20261126.md`。
+> 盤整格局多單（低買高賣）研究＋論文（11/26；四個變體都不通過，能賺的盤整多是 L3）：`docs/ops/range_long_20261126/RANGE_LONG_report_20261126.md`，標準 `docs/ops/range_long_20261126/RANGE_LONG_criteria_20261126.md`。
+> L3 大週期濾網的機會成本（11/27；擋掉的是虧錢單，維持現行）：`docs/ops/l3_filter_cost_20261127/L3_FILTER_report_20261127.md`，標準 `docs/ops/l3_filter_cost_20261127/L3_FILTER_criteria_20261127.md`。
+> L1–L6 轉 Python 完成（11/27；六支進出場模組分開、下單表 ＝ .pla、逐筆對 MC）：`docs/ops/py_port_20261127/PY_PORT_done_20261127.md`。L3 日線濾網替代定義（11/27；五個都沒贏現行）：`docs/ops/l3_daily_filter_20261127/L3_DAILY_report_20261127.md`。
 
 ## 考題（eval）
 - 控制組（本來就該對，防退步）：
   - L2 v5.11 對 MC v5.10 報表 96／96 逐筆相同：`tests/test_port_l2_v5_11.py::test_matches_mc_v510_trade_by_trade`（需 TXF1_MIN_DATA）
   - L4 v14.10 對 T8 報表 135／135：`tests/test_port_l4_v14_10.py::test_matches_mc_t8_row_by_row`（需 TXF1_MIN_DATA）
+  - 上架版對 MC 11/22 報表逐筆（2026-11-23）：L2 120、L3 524、L4 156、L5 94、L6 145 —— `tests/test_port_l2_v110.py`、`test_port_l3_v110.py`、`test_port_l4_v110.py`、`test_port_l5_v110.py`、`test_port_l6_v100.py`（需 TXF1_MIN_DATA；`docs/ops/py_port_20261123/PY_PORT_report_20261123.md`）
   - 設定檔參數 ＝ .pla 預設值：`tests/test_modules.py::test_configs_equal_pla_defaults`
   - 分層邊界不被打破：`tests/test_layer_boundaries.py`
   - 上架 .pla 規範與委託名稱：`verify.bat` 的 G1 與委託名稱步驟
@@ -79,6 +89,7 @@
 - 2026-11-20｜決定：（Willy）L6_MACrossShort_v1.0.0 放上架，`strategies/live/L6_MACrossShort/` ＝ 研究版原檔｜原因：Willy 11/20 原話「L6 放上架」；MC 報表 145 筆和 Python 逐筆一致｜放棄的選項：無
 - 2026-11-20｜決定：（Willy）六支補結算日遞延表：第三個週三休市時順延的結算日也當結算日（擋進場、12:30 平倉），只放 2027 年起（2027-09-15 休市 → 9/16）；開發版 L1–L5 V0.1.0（＝ V1.1.0 ＋ 2 行）、L6 v0.1.0（＝ V1.0.0 ＋ 2 行），Python 行事曆同步；2027-08-02 起上架檔沒有遞延表 verify 會失敗｜原因：Willy 11/20 原話「把 2027-09-16 結算日缺口先修掉。包含最新的L6策略。」（`docs/decisions/settle_table_20261120.md`、換法 `docs/ops/settle_table_switch_20261120.md`）｜放棄的選項：連 2023-01-30、2026-02-23 一起補（歷史交易會和 MC 報表不同，要重跑驗收；Willy 11/20「歷史的結算順延不補，維持和 MC 一致。」）
 - 2026-11-20｜決定：（Willy）L6 V1.0.0 改用精簡版上正式機：開發版 v0.2.0 改名 V1.0.0（Build 2611202），刪 32 個關閉／固定模式 input、含 2027-09-16 遞延表；第一版 b2611193 歸檔｜原因：Willy 11/20 原話「L6只保留現階段定案的參數以及程式碼就好。」「把v0.2.0 改成V1.0.0上正式機，做上架換版」；MC 報表 145 筆和第一版逐筆相同｜放棄的選項：先上第一版、實戰期後再換（`docs/decisions/L6_v100_clean_20261120.md`）
+- 2026-11-21｜決定：（Willy）S3_S live_simulation 換成 v0.1.0（＝ v1.9.7 停損上限 1.5% ＋ `BWPctile` 55；`Regime_FastMA`／`SlowMA` 預設同步成 MC 圖上的 60／160）；舊版 v1.9.6 歸檔 `strategies/research/archive/live_sim_until_20261121/`｜原因：Willy 11/21 原話「我覺得就是55/120為主」「換，給換版文件」；MC 102 筆、微台淨利 161,040 → 206,880、最深回落 23,180 → 19,280｜放棄的選項：維持 40（55 的 2022 年第 5 條沒過，Willy 本人裁決接受）；加進空方帳戶真錢下單另外決定（`docs/decisions/S3S_v010_20261121.md`）
 
 ## 已知坑
 - MC 會保留上次的輸入值，整批報表作廢 → 每份報表先跑 G2 設定比對

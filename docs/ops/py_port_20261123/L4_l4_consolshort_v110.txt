@@ -1,0 +1,27 @@
+"""L4_ConsolidationShort V1.1.0（上架版，2026-11-19 起；＝ v14.10 ＋ 2027 假日表）—— 組裝檔。
+
+交易邏輯 ＝ v14.10（`l4_consolshort_v14_10.py`），只換參數檔：`config/strategies/L4_v1.1.0.toml`
+（對上架 .pla 自動比對；差別只有 Registry_Valid_Until 1271231，假日表在 `txfcore/tradecal/registry.py` 已含 2027）。
+考題：`tests/test_port_l4_v110.py`（MC 11/22 報表 156 列逐列相同）。
+"""
+from __future__ import annotations
+
+from txfcore.config.loader import load_strategy
+from txfcore.strategies.base import StrategyConfig
+from txfcore.strategies.l4_consolshort_v14_10 import STRATEGY_NAME, L4ConsolShortV1410
+
+VERSION = "V1.1.0"
+CONFIG = load_strategy("L4_v1.1.0")
+DEFAULT_PARAMS: dict = CONFIG["params"]
+
+
+class L4ConsolShortV110(L4ConsolShortV1410):
+    """15 分執行、60 分箱體、日線趨勢封鎖、純空、IOG 關、2 口。"""
+
+    def __init__(self, config: StrategyConfig | None = None, static_settlement: bool = True) -> None:
+        cfg = config or StrategyConfig(name=STRATEGY_NAME, instrument="TXF",
+                                       holiday_flat_time=415, params=dict(DEFAULT_PARAMS))
+        super().__init__(cfg, static_settlement)
+
+    def expected_trigger_range(self) -> tuple[int, int]:
+        return (156, 156)

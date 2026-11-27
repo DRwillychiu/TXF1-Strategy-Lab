@@ -1,0 +1,22 @@
+指令：set TXF1_MIN_DATA=<TXF1 1 分鐘.txt>；python -m pytest -v -p no:cacheprovider tests/test_port_l2_v110.py tests/test_port_l3_v110.py tests/test_port_l4_v110.py tests/test_port_l5_v110.py tests/test_port_l6_v100.py
+Mon Nov 23 11:37:33     2026
+============================= test session starts =============================
+platform win32 -- Python 3.11.0, pytest-8.3.3, pluggy-1.6.0 -- C:\Users\WILLY CHIU\AppData\Local\Programs\Python\Python311\python.exe
+rootdir: C:\Users\WILLY CHIU\Desktop\TXF1-Strategy-Lab
+plugins: anyio-4.13.0
+collecting ... collected 12 items
+
+tests/test_port_l2_v110.py::test_config_equals_live_pla_and_mc_settings PASSED [  8%]
+tests/test_port_l2_v110.py::test_matches_mc_20261122_trade_by_trade PASSED [ 16%]
+tests/test_port_l3_v110.py::test_config_equals_live_pla_and_mc_settings PASSED [ 25%]
+tests/test_port_l3_v110.py::test_matches_mc_20261122_trade_by_trade PASSED [ 33%]
+tests/test_port_l4_v110.py::test_config_equals_live_pla_and_mc_settings PASSED [ 41%]
+tests/test_port_l4_v110.py::test_matches_mc_20261122_row_by_row PASSED   [ 50%]
+tests/test_port_l5_v110.py::test_config_equals_live_pla_and_mc_settings PASSED [ 58%]
+tests/test_port_l5_v110.py::test_all_pla_exit_labels_are_emitted_literally PASSED [ 66%]
+tests/test_port_l5_v110.py::test_matches_mc_20261122_row_by_row PASSED   [ 75%]
+tests/test_port_l6_v100.py::test_live_file_is_research_v100 PASSED       [ 83%]
+tests/test_port_l6_v100.py::test_mc_settings_equal_pla_defaults PASSED   [ 91%]
+tests/test_port_l6_v100.py::test_matches_mc_20261122_trade_by_trade PASSED [100%]
+
+======================= 12 passed in 181.63s (0:03:01) ========================

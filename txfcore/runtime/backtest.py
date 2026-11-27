@@ -17,7 +17,7 @@ from datetime import datetime
 
 from txfcore.engine.accounting import ClosedTrade, Ledger, trade_cost
 from txfcore.costs.slippage import OFF, SlippageModel
-from txfcore.engine.fill_mc12 import DEFAULT_POLICY, FillPolicy, MC12FillModel
+from txfcore.engine.fill_mc12 import DEFAULT_POLICY, FillPolicy, MC12FillModel, stop_hit_after_entry
 from txfcore.engine.fill_slippage import SlippageFill
 from txfcore.engine.position import PositionBook
 from txfcore.instruments.spec import Instrument
@@ -260,6 +260,9 @@ class BacktestRunner:
         ef = self.fill_model.engine_stop_fill(
             stop_px, side, pos.current_contracts, bar, name)
         if ef is None:
+            return entry_leg, protective
+        if self.fill_model.policy.same_bar_stop_path and not stop_hit_after_entry(
+                bar, pos.entry_price, ef.order.intent.price, pos.direction is MarketPosition.LONG):
             return entry_leg, protective
         qty = pos.current_contracts
         direction = pos.direction

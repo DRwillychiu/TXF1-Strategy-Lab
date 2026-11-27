@@ -1,0 +1,37 @@
+L2 base {'trades': 120, 'net': 5022000, 'pf': 3.246, 'mdd_closed': -353600, 'win': 0.483}
+  WkSMA_Len=13: lo 10 net 4473600 | hi 16 net 3935200
+  DC_Len=30: lo 24 net 4020800 | hi 36 net 4884000
+  ZLEMA_Len=20: lo 16 net 4975200 | hi 24 net 5009200
+  ZLEMA_Lag=9: lo 7 net 4675600 | hi 11 net 4904400
+  ATR_Len=21: lo 17 net 4718000 | hi 25 net 5262400
+  C0_ATR_Filter=0.45: lo 0.36000000000000004 net 4090400 | hi 0.54 net 4629200
+  SL_ATR_Ratio=1.1: lo 0.8800000000000001 net 5139200 | hi 1.32 net 4924000
+  Accel_M=0.5: lo 0.4 net 5022000 | hi 0.6 net 5022000
+  NLow_N=15: lo 12 net 5022000 | hi 18 net 5022000
+  MinBars=3: lo 2 net 5022000 | hi 4 net 5022000
+  TSL_K=9: lo 7 net 5022000 | hi 11 net 5022000
+  TSL_M=1.0: lo 0.8 net 5022000 | hi 1.2 net 5022000
+  TP_N=30: lo 24 net 5049600 | hi 36 net 5074800
+  TTP_MinAtr=4.0: lo 3.0 net 5022000 | hi 5.0 net 5022000
+  TTP_RebPct=1.5: lo 1.2000000000000002 net 4531200 | hi 1.7999999999999998 net 4857200
+  stopProfitPoints_Shrt=250: lo 200 net 5022000 | hi 300 net 5022000
+  profitReturnPrcnt_Shrt=55: lo 44 net 4043200 | hi 66 net 5046400
+  SL_Pct=1.25: lo 1.0 net 5069600 | hi 1.5 net 4974000
+  Wk_Entry_Filter=1: lo 0.8 net 5022000 | hi 1.2 net 5022000
+  SL_Max_Pts=450: lo 360 net 5058000 | hi 540 net 5015200
+  Bear_Pause_N=3: lo 2 net 4772400 | hi 4 net 5111200
+  SP_Pct=0.75: lo 0.6000000000000001 net 4729600 | hi 0.8999999999999999 net 4578400
+  Skip_K=1: lo 0.8 net 5022000 | hi 1.2 net 4941600
+  Crash_Drop_Pct=3.0: lo 2.0 net 3009600 | hi 4.0 net 4976400
+  Crash_Lookback=20: lo 16 net 5072000 | hi 24 net 3378000
+  Crash_Body_ATR=1.0: lo 0.8 net 4992800 | hi 1.2 net 5356800
+  Crash_ATRPct_Min=0.6: lo 0.48 net 5110000 | hi 0.72 net 4950400
+  Crash_SL_Pct=1.0: lo 0.8 net 4994400 | hi 1.2 net 5022000
+  Crash_Trail_ATR=1.0: lo 0.8 net 5035600 | hi 1.2 net 4906000
+  Crash_Time_Bars=40: lo 32 net 5022000 | hi 48 net 5022000
+  Crash_Leg_Max=1: lo 0.8 net 5022000 | hi 1.2 net 4564400
+  SP_Tier_Pts=2500: lo 2000 net 5022000 | hi 3000 net 5022000
+  SP_Tier_Keep=70: lo 56 net 5022000 | hi 84 net 5022000
+  LimitDn_Pct=9.8: lo 7.840000000000001 net 4445200 | hi 11.76 net 3923200
+  Reb_Pct=8.0: lo 6.0 net 5022000 | hi 10.0 net 5022000
+done L2 35 params

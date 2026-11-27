@@ -11,7 +11,7 @@
 
 ---
 
-## 1. LIVE —— 正在上架的六支（L6 2026-11-20 加入）
+## 1. LIVE —— 正在上架的五支（L6 2026-11-20 加入；L5 2026-11-26 降為模擬）
 
 **路徑一律 `strategies/live/<名稱>/<名稱>.pla`，檔名不帶版號（一支就是一支）。**
 
@@ -22,7 +22,8 @@
 | **L3_ConsolidationLong** | **V1.1.0**（2026-11-19 起；＝ v18.4 ＋ 2027 假日表） | `STRATEGY_WILLY_LONG_C` | Data1 15M / Data2 60M / Data3 Daily | false | 340 |
 | **L4_ConsolidationShort** | **V1.1.0**（2026-11-19 起；＝ v14.10 ＋ 2027 假日表） | `STRATEGY_WILLY_SHORT_CTEST2` | Data1 15M / Data2 60M / Data3 Daily | **false（明示）** | 437 |
 | **L6_MACrossShort** | **v1.0.0**（2026-11-20 起；精簡版，Build 2611202；邏輯＝S16 v1.28.1 B） | `L6_MACrossShort_v1.0.0` | 5M 單一資料流（日＋夜盤） | false | 1680 |
-| **L5_BreakoutLong** | **V1.1.0**（2026-11-19 起；＝ v19.20 ＋ 2027 假日表） | `STRATEGY_WILLY_LONG_BREAKOUT_C` | Data1 15M / Data2 Daily / Data3 Weekly | false | 644 |
+
+> **2026-11-26 L5 降為模擬**（Willy「L5 先降成模擬」「L5確認直接丟回去模擬策略庫」；`docs/decisions/l5_demote_20261126.md`，ev_20261126224258_3a65）：`strategies/live_simulation/L5_BreakoutLong/L5_BreakoutLong.pla` ＝ 原上架檔 ＝ 研究版 `strategies/research/L5_BreakoutLong/L5_v1.1.0/` 原檔（逐位元組相同）；原上架資料夾備份在 `strategies/research/archive/live_until_20261126/L5_BreakoutLong/`；參數檔 `config/strategies/L5_v1.1.0.toml` 改指模擬檔。實盤機 MC 關 L5 自動交易由 Willy 操作。
 
 - L1 版本（2026-11-19 更正）：Willy 11/19 確認實盤是 V3.8，2026-11-19 換成 V1.1.0，`strategies/live/L1_TrendLong/` 已是 V1.1.0 原檔（原寫：L1 版本待確認，上架資料夾是 V3.1 檔）
 - 10/5 換版的四支：`strategies/live/` 已換成新版；舊上架檔（L2 v5.3、L3 v18.2、L4 v14.6、L5 v19.9）在 `strategies/research/archive/live_until_20261005/`，回退用。
@@ -39,6 +40,8 @@
 - **L6_MACrossShort_v0.1.0（開發版，未上架）**：＝ v1.0.0＋結算日遞延表（2027-09-15 中秋休市 → 結算順延 2027-09-16 平倉），Build 2611201；檔案 `strategies/research/L6_MACrossShort/L6_v0.1.0/`、產生器 `scripts/research/s16_streak_20261118/build_l6_v010.py`、考題 `tests/test_l6_v010_settle.py`；等 Willy 審查，實戰期（到 2027-01-05）後才換版
 - **L6_MACrossShort_v0.2.0（開發版，未上架）**：＝ v0.1.0 只保留定案參數與程式碼（Willy 11/20），刪 32 個關閉／固定模式 input，Build 2611202；檔案 `strategies/research/L6_MACrossShort/L6_v0.2.0/`、考題 `tests/test_l6_v020_clean.py`；MC 報表 145 筆與 v1.0.0 逐筆相同（`docs/ops/L6_v100_golive/L6_v020_mc_check_20261120.md`）
 - **L1–L5 V0.1.0（開發版，未上架，2026-11-20）**：＝ 各自 V1.1.0 ＋ 和 L6 v0.1.0 相同的兩行結算日遞延表（2027-09-16 擋進場、12:30 平倉；2027 年以前交易不變）。資料夾 `L1_v0.1.0`、`L2_v0.1.0`、`L3_v0.1.0`、`L4_v0.1.0`、`L5_v0.1.0`（`strategies/research/<策略>/` 下）；產生器 `scripts/research/settle_table_20261120/build_v010_l1_l5.py`；考題 `tests/test_settle_table_l1_l5.py`；決定 `docs/decisions/settle_table_20261120.md`；換版步驟 `docs/ops/settle_table_switch_20261120.md`。上架時才給 V1.x.y 編號
+- **S3_S_VolSqueezeShort v0.1.0（live_simulation，模擬盤，2026-11-21 起）**（Willy 11/21「換，給換版文件」）：`strategies/live_simulation/S3_S_VolSqueezeShort/S3_S_VolSqueezeShort.pla` ＝ 研究版 `strategies/research/S03_VolSqueezeShort/S3_S_v0.1.0/` 原檔；＝ v1.9.7 SLcap（在場停損套 1.5% 上限）＋ `BWPctile` 40 → 55；`Regime_FastMA`／`SlowMA` 預設同步成 MC 圖上的 60／160。載入名 `STRATEGY_GEN_S3_VolSqueezeShort` 不變。MC 102 筆／4,137,600（大台口徑）。舊版 v1.9.6-OPT-PROD 在 `strategies/research/archive/live_sim_until_20261121/`。中間研究版 `strategies/research/S03_VolSqueezeShort/S3_S_v1.9.7_SLcap/`（只加停損上限、`BWPctile` 40；MC 86 筆／3,338,400，`docs/ops/S3S_rerun_20261120/S3S_v197_mc_judge_20261121.md`）。決定 `docs/decisions/S3S_v010_20261121.md`、換版步驟 `docs/ops/S3S_rerun_20261120/S3S_v010_switch_runbook_20261121.md`。不是真錢上架：加進空方帳戶另外決定
+- **S3_S_VolSqueezeShort v0.2.0（研究，精簡定案候選，2026-11-23；11/26 由 V1.0.0 改名）**（Willy 11/26「沒經過真錢的定案版叫 V0.x.x」，ev_20261126175143_d420）：`strategies/research/S03_VolSqueezeShort/S3_S_v0.2.0/S3_S_VolSqueezeShort_v0.2.0.pla`；邏輯＝ v0.1.0，只留定案參數；載入名沿用模擬盤 `STRATEGY_GEN_S3_VolSqueezeShort`。待 Willy 研究機 MC 跑（預期 102 筆／4,137,600），步驟 `docs/ops/S3S_rerun_20261120/S3S_v020_runbook_20261123.md`。
 
 **⚠ L1 的 MC Load Name 寫 `60M`，實際壓縮是 45M。**
 標頭已註明：名稱保留是為了 live 連續性，改名會斷掉既有訊號。**不要「順手修正」。**
@@ -138,7 +141,7 @@
 | **L1** | `L1_v1.1.0` | **V1.1.0 上架版（第二次實戰測試；Willy 11/19 編號）**：V3.8（MC 實盤版）＋ `Holiday_Tail[64]`～`[74]`（期交所 116 年行事曆）＋ `Registry_Valid_Until` 1271231，其餘程式逐句相同；檔頭是上架載入名（回測先用別名） | 待 MC：同圖對底版逐筆相同；待比對上架機原碼 | 排定換版（§1.1a） |
 | **L2** | `L2_v1.1.0` | **V1.1.0 上架版（第二次實戰測試；Willy 11/19 編號）**：上架機原碼 v5.12（11/19 匯出）＋ `Holiday_Tail[64]`～`[74]`（期交所 116 年行事曆）＋ `Registry_Valid_Until` 1271231 ＋ `Reb_On` 1 → 0（Willy 11/19「關掉」）；去掉註解後 ＝ 研究版 `L2_v5.12` ＋ 假日表；檔頭是上架載入名（回測先用別名） | 待 MC：同圖對底版逐筆相同；待比對上架機原碼 | 排定換版（§1.1a） |
 | **L3** | `L3_v1.1.0` | **V1.1.0 上架版（第二次實戰測試；Willy 11/19 編號）**：v18.4（MC 實盤版）＋ `Holiday_Tail[64]`～`[74]`（期交所 116 年行事曆）＋ `Registry_Valid_Until` 1271231，其餘程式逐句相同；檔頭是上架載入名（回測先用別名） | 待 MC：同圖對底版逐筆相同；待比對上架機原碼 | 排定換版（§1.1a） |
-| **L4** | `L4_v1.1.0` | **V1.1.0 上架版（第二次實戰測試；Willy 11/19 編號）**：v14.10（MC 實盤版）＋ `Holiday_Tail[64]`～`[74]`（期交所 116 年行事曆）＋ `Registry_Valid_Until` 1271231，其餘程式逐句相同；檔頭是上架載入名（回測先用別名） | 待 MC：同圖對底版逐筆相同；待比對上架機原碼 | 排定換版（§1.1a） |
+| **L4** | `L4_v1.1.0` | **V1.1.0 上架版（第二次實戰測試；Willy 11/19 編號）**：v14.10（MC 實盤版）＋ `Holiday_Tail[64]`～`[74]`（期交所 116 年行事曆）＋ `Registry_Valid_Until` 1271231，其餘程式逐句相同；檔頭是上架載入名（回測先用別名） | 11/22 Willy MC 報表（2019-05-24～2026-11-21）156 列／597,800／−455,400；**替代核對通過**：T8 135 列逐列相同、G2 29／29（`docs/ops/L4_v110_mc_check_20261122/`）；官方同圖對 v14.10 A／B 報表待補 | 排定換版（§1.1a） |
 | **L5** | `L5_v1.1.0` | **V1.1.0 上架版（第二次實戰測試；Willy 11/19 編號）**：v19.20（MC 實盤版）＋ `Holiday_Tail[64]`～`[74]`（期交所 116 年行事曆）＋ `Registry_Valid_Until` 1271231，其餘程式逐句相同；檔頭是上架載入名（回測先用別名） | 待 MC：同圖對底版逐筆相同；待比對上架機原碼 | 排定換版（§1.1a） |
 | **L4** | `L4_v14.10` | **L4 上架最終版**（10/3 18:32）：預設值直接 ＝ T8（`SL_Pct` 0.8、`TP1_Room_Pct` 20）；T8 交易不變；Kill 開關擋進場；引擎停損與出場停損加 450 點上限（新 input `SL_Max_Pts`，0.8% 在 56,250 以下先生效）；有市價出場的那根不再同時掛停損單；追蹤停損不再沿用上一筆的舊停損（樣本 1 筆，推估同價）；註解精簡更正；載入名 `STRATEGY_WILLY_SHORT_CTEST2`（上架名，回測先用別名） | 待 MC 回歸：預設值 ＝ 694,200／135 列／−390,800（＝ T8 逐筆）；G2 參數 29（v14.8 的 28 個＋SL_Max_Pts；10/3 19:15 更正，原誤寫 30）；G1 PASS；委託名稱 11／11；begin／end 37／37 | 上架實測：TP1 成交後其餘停損單口數（F2）、Data2／Data3 即時讀值（F8） |
 

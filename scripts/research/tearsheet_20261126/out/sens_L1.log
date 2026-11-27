@@ -1,0 +1,21 @@
+L1 base {'trades': 544, 'net': 5674000, 'pf': 1.489, 'mdd_closed': -604400, 'win': 0.333}
+  Length60=61: lo 49 net 4969600 | hi 73 net 2220400
+  Entry_Multiplier=2.0: lo 1.6 net 6663200 | hi 2.4 net 4798400
+  SL_Multiplier=1.5: lo 1.2000000000000002 net 5473600 | hi 1.7999999999999998 net 6032000
+  Daily_Cap_Multiplier=0.5: lo 0.4 net 5532800 | hi 0.6 net 5670400
+  SL_Pct=0.5: lo 0.4 net 5708400 | hi 0.6 net 5261600
+  Length20=55: lo 44 net 5448000 | hi 66 net 5602400
+  TrailOffset=50: lo 40 net 5777600 | hi 60 net 5738000
+  stopProfitPoints_Long=200: lo 160 net 5640400 | hi 240 net 5552800
+  profitReturnPrcnt_Long=55: lo 44 net 4919200 | hi 66 net 4841600
+  ATR_Length=20: lo 16 net 5114400 | hi 24 net 4735200
+  Weekly_MA_Fast=20: lo 16 net 6147600 | hi 24 net 5688800
+  Weekly_MA_Slow=60: lo 48 net 5825600 | hi 72 net 6052000
+  ReEntry_Trend_Ratio=0.2: lo 0.16000000000000003 net 5735200 | hi 0.24 net 5713200
+  DTrend_Fast=20: lo 16 net 5616800 | hi 24 net 5590800
+  DTrend_Slow=60: lo 48 net 5503200 | hi 72 net 5250400
+  Loss_Pause_N=3: lo 2 net 5120000 | hi 4 net 5247600
+  Loss_Pause_K=1: lo 0.8 net 5267200 | hi 1.2 net 5674000
+  SL_Max_Pts=450: lo 360 net 5674000 | hi 540 net 5674000
+  DTrend_Slope_N=4: lo 3 net 5690800 | hi 5 net 5784000
+done L1 19 params

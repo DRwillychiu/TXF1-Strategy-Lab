@@ -2,7 +2,17 @@
   S3_S - VOLATILITY SQUEEZE SHORT STRATEGY
   Signal Name : S3_VolSqueezeShort
   MC Load Name: STRATEGY_GEN_S3_VolSqueezeShort
-  Version     : v1.9.6-OPT-PROD  (2026-07-06 PROMOTED to live_simulation, replaces v1.8.0-PROD)
+  Version     : v0.1.0 (2026-11-21, live_simulation; Willy 2026-11-21 ruling)
+                = v1.9.7 SLcap + BWPctile default 40 -> 55. No logic change.
+                Regime_FastMA / Regime_SlowMA defaults synced to the values set on the
+                  MC chart in every report since 2026-07-28: 15 / 40 -> 60 / 160.
+                MC chart Data3 = 240-minute bars (S3_S template workspace, checked
+                  2026-11-21), not Daily: 60 / 160 bars ~ 13 / 34 trading days.
+                v1.9.7 SLcap = v1.9.6-OPT-PROD + SL_Pct 1.5 cap also applied to the
+                  in-position SX_VS_SL stop level (was engine-stop only = entry bar only).
+                MC (2019-05 ~ 2026-11-20, 2 lots, slip 1000): 102 trades / Net 4,137,600.
+                Numbering: V0.x.x = not yet real-money tested (rule 2026-11-19).
+  Prev Version: v1.9.6-OPT-PROD  (2026-07-06 PROMOTED to live_simulation, replaces v1.8.0-PROD)
                 Base: v1.9.6-ANTIHUNT (Config B + 5-param OPT)
                 Architecture: Data1=1M, Data2=60M, Data3=Daily
 
@@ -187,6 +197,7 @@
   v1.9.6 OPT (2026-07-06): BWPctile 35>40, StopATRMult 3.75>3.25,
     SP_Trigger 1.4>2.0, Hunt_Max_Stops 2>4, ML_ScoreTrigger 40>35.
     Config B (BWRank guard ON) + 5-param optimization. Net +770.8K / PF 1.823.
+  v0.1.0 (2026-11-21): BWPctile 40>55 (scan BWPctile 30-60 x BWLookback 80-140).
   ============================================================ }
 
 inputs:
@@ -194,12 +205,12 @@ inputs:
     BBLen                     ( 45    ),
     BBStd                     ( 2.0   ),
     BWLookback                ( 120   ),
-    BWPctile                  ( 40    ),
+    BWPctile                  ( 55    ),   { v0.1.0: 40 -> 55 (MC scan 2026-11-21, plateau center). }
 
     { ===== ATR (stop / target anchor) - v1.2 defaults ===== }
     ATR_Len                   ( 14    ),
     StopATRMult               ( 3.25  ),
-    SL_Pct                    ( 0     ),   { Rule #12 pct stop cap. 0 = DISABLED. PENDING MC sweep 0.00-5.00 step 0.25. }
+    SL_Pct                    ( 1.5   ),   { Rule #12 pct stop cap, % of entry. 0 = DISABLED (= v1.9.6). v1.9.7: also caps SX_VS_SL. }
                                            { Short: ceiling = Entry + Entry * SL_Pct / 100. Added 2026-08-04 (Rule #12 gap). }
     TargetATRMult             ( 2   ),
 
@@ -228,8 +239,8 @@ inputs:
 
     { ===== Regime Filter (Daily via Data3) ===== }
     Use_Regime_Filter         ( True  ),
-    Regime_FastMA             ( 15    ),
-    Regime_SlowMA             ( 40    ),
+    Regime_FastMA             ( 60    ),   { v0.1.0: default synced to MC chart value (was 15). }
+    Regime_SlowMA             ( 160   ),   { v0.1.0: default synced to MC chart value (was 40). }
     Regime_BlockRange         ( True  ),
     Regime_BlockWeakBull      ( True  ),
 
@@ -688,6 +699,12 @@ if MarketPosition = -1 then begin
     end;
     { Effective SL applies night widen multiplier (short: SL is above entry) }
     v_SL_Level_Effective = EntryPrice + v_Frozen_SL_Dist * v_SL_Mult_Effective;
+    { v1.9.7: SL_Pct cap on the in-position stop (same as L2/L4/L6).          }
+    { The engine stop below only protects the entry bar, because            }
+    { SetStopLoss is not re-issued while MarketPosition = -1.               }
+    if SL_Pct > 0 then
+        v_SL_Level_Effective = MinList( v_SL_Level_Effective,
+                                        EntryPrice + EntryPrice * SL_Pct / 100 );
 end
 else begin
     v_SL_Locked          = False;

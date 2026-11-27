@@ -1,0 +1,64 @@
+"""L2_TrendShort V1.1.0（上架版，2026-11-19 起；＝ v5.12 ＋ 2027 假日表）—— 組裝檔。
+
+＝ v5.11 組裝（`l2_trendshort_v5_11.py`）＋ 三張極端日出場單（規則在 `txfcore/modules/exits/extreme_day.py`）：
+  TS_SPTier（浮盈 2,500 點後保留 70%）、TS_LimitDn（跌停先走）、TS_Rebound（回升保本，預設關）。
+參數：`config/strategies/L2_v1.1.0.toml`（對上架 .pla 自動比對）。
+考題：`tests/test_port_l2_v110.py`（MC 11/22 報表 120 筆逐筆相同）。
+來源：`scripts/research/l2_v5_12_20261116/predict.py` 的 L2V512，邏輯不變，只把規則移進模組。
+"""
+from __future__ import annotations
+
+import dataclasses
+
+from txfcore.config.loader import load_strategy
+from txfcore.modules.exits.extreme_day import ExtremeDayRef, peak_profit_short, sp_tier_short
+from txfcore.strategies.base import StrategyConfig
+from txfcore.strategies.l2_trendshort_v5_11 import STRATEGY_NAME, L2TrendShortV511
+from txfcore.types.orders import MarketPosition, OrderIntent, OrderType, Side
+
+VERSION = "V1.1.0"
+CONFIG = load_strategy("L2_v1.1.0")
+DEFAULT_PARAMS: dict = CONFIG["params"]
+
+
+class L2TrendShortV110(L2TrendShortV511):
+    """60 分單一資料流、純空、IOG 關。"""
+
+    def __init__(self, config: StrategyConfig | None = None, static_settlement: bool = True) -> None:
+        cfg = config or StrategyConfig(name=STRATEGY_NAME, instrument="TXF",
+                                       holiday_flat_time=300, params=dict(DEFAULT_PARAMS))
+        for k, v in DEFAULT_PARAMS.items():
+            cfg.params.setdefault(k, v)
+        super().__init__(cfg, static_settlement)
+        self.xd = ExtremeDayRef()
+        self.peak = 0.0
+        self.tier = 0.0
+
+    def on_bar(self, view, state):
+        p, bars = self.config.params, view.data1
+        low, close = bars.low[0], bars.close[0]
+        self.xd.update(view.mc_time, low, close, p["LimitDn_Pct"], bool(p["Reb_On"]), p["Reb_Pct"])
+        state, d = super().on_bar(view, state)
+        pos = view.position
+        if pos.market_position is MarketPosition.SHORT:
+            ep = pos.entry_price
+            self.peak = peak_profit_short(self.peak, ep, low, pos.bars_since_entry == 0)
+            self.tier = sp_tier_short(ep, self.peak, p["SP_Tier_Pts"], p["SP_Tier_Keep"])
+            hard = [o for o in d.orders if o.label == "TS_HardSL"]       # .pla：TS_HardSL 放最後
+            d.orders[:] = [o for o in d.orders if o.label != "TS_HardSL"]
+
+            def add(lbl, px, ot):
+                d.add(OrderIntent(strategy=STRATEGY_NAME, label=lbl, side=Side.BUY_TO_COVER, order_type=ot,
+                                  price=px, signal_date=view.mc_date, signal_time=view.mc_time,
+                                  seq=state.next_seq()))
+            if self.tier > 0:
+                add("TS_SPTier", self.tier, OrderType.STOP)
+            if p["LimitDn_On"] and self.xd.ready and 0 < self.xd.limdn < ep:
+                add("TS_LimitDn", float(self.xd.limdn), OrderType.LIMIT)
+            if p["Reb_On"] and self.xd.armed and 0 < self.xd.reb_line < ep:
+                add("TS_Rebound", self.xd.reb_line, OrderType.STOP)
+            for o in hard:
+                d.add(dataclasses.replace(o, seq=state.next_seq()))
+        else:
+            self.peak = self.tier = 0.0
+        return state, d

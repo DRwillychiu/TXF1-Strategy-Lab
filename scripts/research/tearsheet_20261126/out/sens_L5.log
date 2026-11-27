@@ -1,0 +1,25 @@
+L5 base {'trades': 342, 'net': 1394400, 'pf': 1.236, 'mdd_closed': -1058800, 'win': 0.558}
+  Lookback_Bars=4: lo 3 net 799600 | hi 5 net -879400
+  Range_Shrink_Rate=0.6: lo 0.48 net 1326400 | hi 0.72 net 1077200
+  Daily_MA_Len=60: lo 48 net 1208000 | hi 72 net 1421200
+  Min_RR_Bull=1.5: lo 1.2000000000000002 net 1471800 | hi 1.7999999999999998 net 1238000
+  ATR_Length=35: lo 28 net 1647600 | hi 42 net 1351000
+  ATR_Stop_Mult=4.5: lo 3.6 net 1099600 | hi 5.3999999999999995 net 1482000
+  FrontRun_Ticks=5: lo 4 net 1394400 | hi 6 net 1394400
+  Time_Stop_Bars=31: lo 25 net 528400 | hi 37 net 2031400
+  ScaleOut_Percent=0.4: lo 0.32000000000000006 net 1394400 | hi 0.48 net 1394400
+  Trail_Start_Mult=2.5: lo 2.0 net 1387000 | hi 3.0 net 1437200
+  MFE_ATR_Tier_1=3: lo 2 net 1394400 | hi 4 net 1394400
+  MFE_ATR_Tier_2=6: lo 5 net 1394400 | hi 7 net 1394400
+  MFE_ATR_Tier_3=10: lo 8 net 1394400 | hi 12 net 1388200
+  Weekly_MA_Fast=20: lo 16 net 1447400 | hi 24 net 1334000
+  Weekly_MA_Slow=60: lo 48 net 1278400 | hi 72 net 1598800
+  SP_Trigger_Pts=100: lo 80 net 914600 | hi 120 net 1509400
+  SP_Retain_Pct=90: lo 72 net 978000 | hi 108 net 1187600
+  Stop_Day_Pct=30: lo 24 net 1394400 | hi 36 net 1394400
+  Stop_Min_Pts=60: lo 48 net 1394400 | hi 72 net 1394400
+  TP_Room_Pct=70: lo 56 net 1718000 | hi 84 net 815600
+  TP_Day_Pct=40: lo 32 net 1394400 | hi 48 net 1394400
+  LM_Trig_Pts=450: lo 360 net 1394400 | hi 540 net 1394400
+  LM_Alpha=0.4: lo 0.32000000000000006 net 1394400 | hi 0.48 net 1394400
+done L5 23 params

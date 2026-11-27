@@ -1,0 +1,26 @@
+# S7 研究參數（不寫死在策略／模組裡）。原版＝ [original]
+[original]
+rsi_len = 6
+rsi_max = 15
+min_down = 3
+dev_atr = 2.5
+atr_len = 14
+ma_len = 20
+stop_atr = 2.0
+tgt_atr = 3.0
+win_start = 845
+win_end = 1330
+
+[relaxed]       # 放寬（看結果前寫死）：RSI<25、近 3 組至少 2 組下跌；ATR 三參數由網格決定
+rsi_max = 25
+min_down = 2
+
+[grid]
+dev_atr = [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
+stop_atr = [1.0, 1.5, 2.0, 2.5, 3.0, 4.0]
+tgt_atr = [1.0, 1.5, 2.0, 3.0, 4.0, 6.0]
+
+[cost]
+slip_pts_round_trip = 2    # 每口來回 2 點；手續費＋期交稅用 txfcore.costs.fees（大台）
+start_year = 2008          # 預先寫死：2008 起
+oos_first_year = 2015      # walk-forward：擴張視窗，逐年樣本外 2015–2026

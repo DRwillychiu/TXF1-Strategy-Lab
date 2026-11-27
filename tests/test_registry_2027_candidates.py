@@ -39,7 +39,7 @@ CANDIDATES = [
      "strategies/live/L4_ConsolidationShort/L4_ConsolidationShort.pla", "STRATEGY_WILLY_SHORT_CTEST2"),
     (f"{R}/L5_BreakoutLong/L5_v1.1.0/L5_BreakoutLong_v1.1.0.pla",
      f"{R}/L5_BreakoutLong/L5_v19.20/L5_BreakoutLong_v19.20.pla",
-     "strategies/live/L5_BreakoutLong/L5_BreakoutLong.pla", "STRATEGY_WILLY_LONG_BREAKOUT_C"),
+     "strategies/live_simulation/L5_BreakoutLong/L5_BreakoutLong.pla", "STRATEGY_WILLY_LONG_BREAKOUT_C"),
 ]
 IDS = [Path(c).stem for c, *_ in CANDIDATES]
 # 和上架機原碼相比，Willy 另外決定改的預設值：(input, 上架機原碼, V1.1.0)

@@ -19,7 +19,8 @@ from txfcore.quotes.daily import NIGHT_FIRST
 from txfcore.runtime.backtest import BacktestRunner
 from txfcore.runtime.multi import MultiStreamRunner
 
-POLICY = FillPolicy(allow_same_bar_exit=True, round_to_tick=True, engine_stop_entry_bar_only=True)
+POLICY = FillPolicy(allow_same_bar_exit=True, round_to_tick=True, engine_stop_entry_bar_only=True,
+                    same_bar_stop_path=True)
 COST_PER_LOT_SIDE = 1000
 DAILY_MODE = NIGHT_FIRST
 STATIC_SETTLEMENT = True

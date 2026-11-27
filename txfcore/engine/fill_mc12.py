@@ -101,6 +101,10 @@ class FillPolicy:
     # 2026-10-07 L2 v5.11 校正：SetStopLoss 只在空手時呼叫的策略，
     # 引擎停損只在進場那一根有效（MC 報表 Stop Loss 全部與進場同一根）。
     engine_stop_entry_bar_only: bool = False
+    # 2026-11-23 L5 V1.1.0 校正：進場那根的引擎停損照 MC 的盤中路徑判斷
+    # （開盤離高點近 → 開高低收；否則 → 開低高收），只有「進場之後」的路段碰到停損才出場。
+    # 實證：2025-11-14 22:45 L5 Bot 先跌到 26954、再漲上 27155 進場、收 27195，MC 不出場。
+    same_bar_stop_path: bool = False
 
     @property
     def name(self) -> str:
@@ -108,7 +112,28 @@ class FillPolicy:
                 f"|sb={int(self.allow_same_bar_exit)}"
                 f"|ef={int(self.engine_stop_first)}"
                 + ("|tick" if self.round_to_tick else "")
-                + ("|eb1" if self.engine_stop_entry_bar_only else ""))
+                + ("|eb1" if self.engine_stop_entry_bar_only else "")
+                + ("|path" if self.same_bar_stop_path else ""))
+
+
+def mc_bar_path(bar) -> tuple[float, float, float, float]:
+    """MC 的 K 棒內路徑假設：開盤離高點近 → 開、高、低、收；否則 → 開、低、高、收。"""
+    if bar.high - bar.open < bar.open - bar.low:
+        return (bar.open, bar.high, bar.low, bar.close)
+    return (bar.open, bar.low, bar.high, bar.close)
+
+
+def stop_hit_after_entry(bar, entry_px: float, stop_px: float, long: bool) -> bool:
+    """同一根：沿 MC 路徑先碰到進場價，之後的路段是否碰到停損價。"""
+    pts = mc_bar_path(bar)
+    k = None
+    for i in range(len(pts) - 1):
+        a, b = pts[i], pts[i + 1]
+        if min(a, b) - 1e-9 <= entry_px <= max(a, b) + 1e-9:
+            k = i
+            break
+    rest = pts[1:] if k is None else pts[k + 1:]
+    return min(rest) <= stop_px + 1e-9 if long else max(rest) >= stop_px - 1e-9
 
 
 DEFAULT_POLICY = FillPolicy()

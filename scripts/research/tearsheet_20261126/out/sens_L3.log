@@ -1,0 +1,16 @@
+L3 base {'trades': 524, 'net': 3200800, 'pf': 1.316, 'mdd_closed': -612000, 'win': 0.483}
+  Lookback_Bars=16: lo 13 net 1973200 | hi 19 net 1532800
+  Range_Shrink_Rate=0.1: lo 0.08000000000000002 net 2166800 | hi 0.12 net 3453600
+  MA_Len=12: lo 10 net 3632400 | hi 14 net 2308800
+  Qual_ATR_Mult=8.5: lo 6.800000000000001 net 2896000 | hi 10.2 net 3336800
+  ATR_Length=9: lo 7 net 2987600 | hi 11 net 2492800
+  Entry_Zone_Pct=0.5: lo 0.4 net 1809600 | hi 0.6 net 1955600
+  Min_RR=1: lo 0.8 net 3250000 | hi 1.2 net 3252000
+  Stop_Day_Pct=30: lo 24 net 2357200 | hi 36 net 3560000
+  Stop_Min_Pts=60: lo 48 net 2812800 | hi 72 net 3048400
+  Target_Room_Pct=90: lo 72 net 2444000 | hi 108 net 0
+  SL_Pct=0.7: lo 0.5599999999999999 net 1897200 | hi 0.84 net 3321600
+  SL_Max_Pts=450: lo 360 net 3200800 | hi 540 net 3200800
+  Daily_MA_Fast=20: lo 16 net 3264000 | hi 24 net 3232000
+  Daily_MA_Slow=60: lo 48 net 2197600 | hi 72 net 2863600
+done L3 14 params

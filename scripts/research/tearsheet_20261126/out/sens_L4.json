@@ -1,0 +1,369 @@
+{
+ "strategy": "L4",
+ "base": {
+  "trades": 157,
+  "net": 476200,
+  "pf": 1.292,
+  "mdd_closed": -259000,
+  "win": 0.643
+ },
+ "params": {
+  "Daily_FastMA_Len": {
+   "value": 20,
+   "lo": {
+    "trades": 167,
+    "net": 1024000,
+    "pf": 1.596,
+    "mdd_closed": -266800,
+    "win": 0.653,
+    "same_as_base": false,
+    "value": 16
+   },
+   "hi": {
+    "trades": 148,
+    "net": 647800,
+    "pf": 1.474,
+    "mdd_closed": -261600,
+    "win": 0.642,
+    "same_as_base": false,
+    "value": 24
+   }
+  },
+  "Daily_SlowMA_Len": {
+   "value": 60,
+   "lo": {
+    "trades": 172,
+    "net": 986200,
+    "pf": 1.514,
+    "mdd_closed": -285600,
+    "win": 0.645,
+    "same_as_base": false,
+    "value": 48
+   },
+   "hi": {
+    "trades": 154,
+    "net": 449800,
+    "pf": 1.28,
+    "mdd_closed": -267800,
+    "win": 0.63,
+    "same_as_base": false,
+    "value": 72
+   }
+  },
+  "Lookback_Bars": {
+   "value": 15,
+   "lo": {
+    "trades": 196,
+    "net": -190400,
+    "pf": 0.923,
+    "mdd_closed": -667000,
+    "win": 0.607,
+    "same_as_base": false,
+    "value": 12
+   },
+   "hi": {
+    "trades": 104,
+    "net": 280000,
+    "pf": 1.222,
+    "mdd_closed": -265600,
+    "win": 0.644,
+    "same_as_base": false,
+    "value": 18
+   }
+  },
+  "Range_Shrink_Rate": {
+   "value": 0.7,
+   "lo": {
+    "trades": 155,
+    "net": 455000,
+    "pf": 1.279,
+    "mdd_closed": -280200,
+    "win": 0.639,
+    "same_as_base": false,
+    "value": 0.5599999999999999
+   },
+   "hi": {
+    "trades": 159,
+    "net": 524800,
+    "pf": 1.321,
+    "mdd_closed": -225600,
+    "win": 0.648,
+    "same_as_base": false,
+    "value": 0.84
+   }
+  },
+  "Weekly_MA_Len": {
+   "value": 48,
+   "lo": {
+    "trades": 129,
+    "net": 313200,
+    "pf": 1.206,
+    "mdd_closed": -362400,
+    "win": 0.636,
+    "same_as_base": false,
+    "value": 38
+   },
+   "hi": {
+    "trades": 173,
+    "net": 433600,
+    "pf": 1.229,
+    "mdd_closed": -300000,
+    "win": 0.63,
+    "same_as_base": false,
+    "value": 58
+   }
+  },
+  "ATR_Length": {
+   "value": 60,
+   "lo": {
+    "trades": 157,
+    "net": 463600,
+    "pf": 1.282,
+    "mdd_closed": -267000,
+    "win": 0.643,
+    "same_as_base": false,
+    "value": 48
+   },
+   "hi": {
+    "trades": 157,
+    "net": 431200,
+    "pf": 1.26,
+    "mdd_closed": -298200,
+    "win": 0.643,
+    "same_as_base": false,
+    "value": 72
+   }
+  },
+  "ATR_Stop_Mult": {
+   "value": 2,
+   "lo": {
+    "trades": 158,
+    "net": 464800,
+    "pf": 1.283,
+    "mdd_closed": -271800,
+    "win": 0.639,
+    "same_as_base": false,
+    "value": 1.6
+   },
+   "hi": {
+    "trades": 157,
+    "net": 465600,
+    "pf": 1.283,
+    "mdd_closed": -267200,
+    "win": 0.643,
+    "same_as_base": false,
+    "value": 2.4
+   }
+  },
+  "i_Buffer_ATR_Mult": {
+   "value": 0.4,
+   "lo": {
+    "trades": 158,
+    "net": 412600,
+    "pf": 1.245,
+    "mdd_closed": -321000,
+    "win": 0.627,
+    "same_as_base": false,
+    "value": 0.32000000000000006
+   },
+   "hi": {
+    "trades": 157,
+    "net": 300400,
+    "pf": 1.178,
+    "mdd_closed": -399200,
+    "win": 0.643,
+    "same_as_base": false,
+    "value": 0.48
+   }
+  },
+  "Time_Limit_Bars": {
+   "value": 6,
+   "lo": {
+    "trades": 137,
+    "net": 415800,
+    "pf": 1.281,
+    "mdd_closed": -285400,
+    "win": 0.642,
+    "same_as_base": false,
+    "value": 5
+   },
+   "hi": {
+    "trades": 169,
+    "net": 291000,
+    "pf": 1.158,
+    "mdd_closed": -339600,
+    "win": 0.639,
+    "same_as_base": false,
+    "value": 7
+   }
+  },
+  "Cooldown_Bars": {
+   "value": 8,
+   "lo": {
+    "trades": 161,
+    "net": 266400,
+    "pf": 1.145,
+    "mdd_closed": -343200,
+    "win": 0.634,
+    "same_as_base": false,
+    "value": 6
+   },
+   "hi": {
+    "trades": 150,
+    "net": 490200,
+    "pf": 1.31,
+    "mdd_closed": -251600,
+    "win": 0.647,
+    "same_as_base": false,
+    "value": 10
+   }
+  },
+  "Time_Stop_Bars": {
+   "value": 60,
+   "lo": {
+    "trades": 156,
+    "net": 345600,
+    "pf": 1.213,
+    "mdd_closed": -270400,
+    "win": 0.635,
+    "same_as_base": false,
+    "value": 48
+   },
+   "hi": {
+    "trades": 155,
+    "net": 285200,
+    "pf": 1.169,
+    "mdd_closed": -280800,
+    "win": 0.6,
+    "same_as_base": false,
+    "value": 72
+   }
+  },
+  "Trail_ATR_Mult": {
+   "value": 1.0,
+   "lo": {
+    "trades": 157,
+    "net": 442400,
+    "pf": 1.271,
+    "mdd_closed": -268000,
+    "win": 0.643,
+    "same_as_base": false,
+    "value": 0.8
+   },
+   "hi": {
+    "trades": 157,
+    "net": 460200,
+    "pf": 1.282,
+    "mdd_closed": -266200,
+    "win": 0.643,
+    "same_as_base": false,
+    "value": 1.2
+   }
+  },
+  "BE_Offset_Pts": {
+   "value": 5,
+   "lo": {
+    "trades": 157,
+    "net": 476200,
+    "pf": 1.292,
+    "mdd_closed": -259000,
+    "win": 0.643,
+    "same_as_base": true,
+    "value": 4
+   },
+   "hi": {
+    "trades": 157,
+    "net": 476200,
+    "pf": 1.292,
+    "mdd_closed": -259000,
+    "win": 0.643,
+    "same_as_base": true,
+    "value": 6
+   }
+  },
+  "SP_Retain_Pct": {
+   "value": 50,
+   "lo": {
+    "trades": 157,
+    "net": 476200,
+    "pf": 1.292,
+    "mdd_closed": -259000,
+    "win": 0.643,
+    "same_as_base": true,
+    "value": 40
+   },
+   "hi": {
+    "trades": 157,
+    "net": 476200,
+    "pf": 1.292,
+    "mdd_closed": -259000,
+    "win": 0.643,
+    "same_as_base": true,
+    "value": 60
+   }
+  },
+  "SL_Pct": {
+   "value": 0.8,
+   "lo": {
+    "trades": 156,
+    "net": 420800,
+    "pf": 1.265,
+    "mdd_closed": -278400,
+    "win": 0.628,
+    "same_as_base": false,
+    "value": 0.6400000000000001
+   },
+   "hi": {
+    "trades": 158,
+    "net": 387200,
+    "pf": 1.222,
+    "mdd_closed": -300000,
+    "win": 0.646,
+    "same_as_base": false,
+    "value": 0.96
+   }
+  },
+  "TP1_Room_Pct": {
+   "value": 20,
+   "lo": {
+    "trades": 159,
+    "net": 395800,
+    "pf": 1.245,
+    "mdd_closed": -287800,
+    "win": 0.642,
+    "same_as_base": false,
+    "value": 16
+   },
+   "hi": {
+    "trades": 155,
+    "net": 370600,
+    "pf": 1.216,
+    "mdd_closed": -399600,
+    "win": 0.645,
+    "same_as_base": false,
+    "value": 24
+   }
+  },
+  "SL_Max_Pts": {
+   "value": 450,
+   "lo": {
+    "trades": 157,
+    "net": 476200,
+    "pf": 1.292,
+    "mdd_closed": -259000,
+    "win": 0.643,
+    "same_as_base": true,
+    "value": 360
+   },
+   "hi": {
+    "trades": 157,
+    "net": 476200,
+    "pf": 1.292,
+    "mdd_closed": -259000,
+    "win": 0.643,
+    "same_as_base": true,
+    "value": 540
+   }
+  }
+ }
+}

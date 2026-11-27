@@ -45,3 +45,6 @@ _quarantine/
 
 # 回測產出物，可由 tools\report.py 重建
 reports/
+
+# rebuildable quote cache (txfcore/quotes/fast.py)
+.cache/

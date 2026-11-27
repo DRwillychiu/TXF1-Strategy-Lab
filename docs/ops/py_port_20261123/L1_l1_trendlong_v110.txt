@@ -1,0 +1,321 @@
+"""L1_TrendLong V1.1.0（＝V3.8 ＋ 2027 假日表）—— 逐 tick（IOG）移植。
+
+對象：strategies/live/L1_TrendLong/L1_TrendLong.pla（MC 載入名 WILLY_ATR_LONG_60M）。
+參數：config/strategies/L1_v1.1.0.toml（載入時比對 .pla）。
+答案卷：docs/ops/L1_mc_check_20261122/MC_L1_v1.1.0_report_20261122.xls。
+
+本檔只組裝：逐段照 .pla 寫成每個價格點執行一次的 on_tick。
+    引擎（4 點路徑、撮合、引擎停損）  txfcore/modules/signals/l1_iog_engine.py
+    日 K／週 K 與 `of Data2/3`         txfcore/modules/gates/l1_htf_bars.py
+
+MC 變數語意（照抄才對得上）：
+    一般變數   盤中每個點都從「上一根收盤時的值」重算，只有收盤那個點的結果留下
+    IntraBarPersist（posbleProfit_Long、stopProfitPrice_L、v_Trail_High）
+               盤中每個點都留下，但收盤那個點回到上一根收盤值再算（ibp_mode="close_rollback"）。
+               2026-11-23 實證：照 MC 文件「每點都留下」（"persist"）在第 6 筆就對不上
+               （2025-09-08 09:30 那根高點 24674 讓 Python 鎖利 24520，MC 沒有）；
+               "close_rollback" 與 "none"（完全不留）都 120／120 相同，這份資料分不出兩者。
+"""
+from __future__ import annotations
+
+import copy
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from txfcore.config.loader import ROOT, load_strategy
+from txfcore.modules.gates.l1_htf_bars import HTF, build_daily, build_weekly
+from txfcore.modules.signals.l1_iog_engine import Account, Order, run_iog
+from txfcore.types.bar import Bar
+from txfcore.types.mctime import mc_date_to_date
+
+CFG_KEY = "L1_v1.1.0"
+
+
+def load_params() -> dict:
+    return dict(load_strategy(CFG_KEY)["params"])
+
+
+def holiday_tails(pla: str | Path) -> set[int]:
+    txt = (ROOT / pla).read_text(encoding="utf-8", errors="replace")
+    return {int(v) for v in re.findall(r"Holiday_Tail\[\d+\]\s*=\s*(\d+)\s*;", txt)}
+
+
+@dataclass
+class V:
+    """一般變數（盤中回滾）。名稱照 .pla。"""
+    maBase: float = 0.0
+    maTrail: float = 0.0
+    Breakout_Level: float = 0.0
+    Current_ATR: float = 0.0
+    Daily_ATR: float = 0.0
+    Cond_Breakout: bool = False
+    Exit_Price_ATR: float = 0.0
+    Exit_Price_Cap: float = 0.0
+    Exit_Price_Pct: float = 0.0
+    v_SL_Locked: bool = False
+    v_Frozen_SL: float = 0.0
+    v_Holiday_Block: bool = False
+    v_Registry_Expired: bool = False
+    v_Weekly_MA_Fast: float = 0.0
+    v_Weekly_MA_Slow: float = 0.0
+    v_Weekly_Filter: bool = False
+    v_Prev_MP: int = 0
+    v_ReEntry_Armed: bool = False
+    v_ReEntry_Price: float = 0.0
+    v_IsReEntry: bool = False
+    v_Last_EntryPrice: float = 0.0
+    v_Frozen_Gap: float = 0.0
+    v_Frozen_MABase: float = 0.0
+    v_Frozen_SL_Orig: float = 0.0
+    v_Wk_Entry_Fast: bool = False
+    v_Wk_Entry_Slow: bool = False
+    v_TrendRatio: float = 0.0
+    v_Wk_Now_Fast: bool = False
+    v_Wk_Now_Slow: bool = False
+    v_Wk_Tier_OK: bool = False
+    v_DT_OK: bool = True
+    v_PrevTT: int = 0
+    v_NP_Base: float = 0.0
+    v_LossRun: int = 0
+    v_SkipLeft: int = 0
+    v_Guard_D: float = 0.0
+    v_PrevDayKey: int = 0
+    v_DayLossRun: int = 0
+    v_DayBlock: bool = False
+
+
+class L1Script:
+    def __init__(self, b45: list[Bar], daily: list[Bar], weekly: list[Bar], p: dict,
+                 tails: set[int], start_index: int, ibp_mode: str = "close_rollback") -> None:
+        self.b, self.p, self.tails, self.start = b45, p, tails, start_index
+        self.ibp_mode = ibp_mode
+        self._ibp_close = (0.0, 0.0, 0.0)
+        self.v = V()
+        # IntraBarPersist
+        self.posbleProfit_Long = 0.0
+        self.stopProfitPrice_L = 0.0
+        self.v_Trail_High = 0.0
+        self._pre(daily, weekly)
+
+    # ---- 收盤指標（每根一次，先算好） ----
+    def _pre(self, daily: list[Bar], weekly: list[Bar]) -> None:
+        p, b = self.p, self.b
+        n = len(b)
+        cl = [x.close for x in b]
+        tr = [b[0].high - b[0].low] + [max(y.high, x.close) - min(y.low, x.close)
+                                       for x, y in zip(b, b[1:])]
+
+        def sma(a, L, i):
+            return sum(a[i - L + 1:i + 1]) / L if i - L + 1 >= 0 else None
+
+        L60, L20, LA = int(p["Length60"]), int(p["Length20"]), int(p["ATR_Length"])
+        D, W = HTF(daily), HTF(weekly)
+        self.ind = []
+        for i in range(n):
+            j = D.last_closed(b[i].mc_date, b[i].mc_time)
+            w = W.last_closed(b[i].mc_date, b[i].mc_time)
+            sN = int(p["DTrend_Slope_N"])
+            row = dict(
+                maBase=sma(cl, L60, i), maTrail=sma(cl, L20, i),
+                atr=sma(tr, LA, i) if i >= LA else None,
+                datr=D.atr(j, LA, 1) if j >= 0 else None,
+                wf=W.sma_close(w, int(p["Weekly_MA_Fast"])) if w >= 0 else None,
+                ws=W.sma_close(w, int(p["Weekly_MA_Slow"])) if w >= 0 else None,
+                wc=W.close[w] if w >= 0 else None,
+                dtf=D.sma_close(j, int(p["DTrend_Fast"]), 1) if j >= 0 else None,
+                dts=D.sma_close(j, int(p["DTrend_Slow"]), 1) if j >= 0 else None,
+                dtsa=D.sma_close(j, int(p["DTrend_Slow"]), 1 + sN) if j >= 0 else None,
+            )
+            self.ind.append(row)
+
+    def ready(self, i: int) -> bool:
+        return all(x is not None for x in self.ind[i].values())
+
+    # ---- 每個價格點一次 ----
+    def on_tick(self, i: int, k: int, close: float, is_close: bool, acct: Account):
+        if i < self.start:
+            return [], None
+        p, bar, ind = self.p, self.b[i], self.ind[i]
+        v = self.v if is_close else copy.copy(self.v)
+        if self.ibp_mode == "none" or (self.ibp_mode == "close_rollback" and is_close):
+            self.posbleProfit_Long, self.stopProfitPrice_L, self.v_Trail_High = self._ibp_close
+        Date, Time = bar.mc_date, bar.mc_time
+        orders: list[Order] = []
+
+        if is_close:
+            # 1. Indicators
+            prev_bl = v.Breakout_Level
+            v.maBase, v.maTrail = ind["maBase"], ind["maTrail"]
+            v.Current_ATR, v.Daily_ATR = ind["atr"], ind["datr"]
+            v.Breakout_Level = v.maBase + v.Current_ATR * p["Entry_Multiplier"]
+            v.Cond_Breakout = (close > v.Breakout_Level) and (self.b[i - 1].close <= prev_bl)
+            # 1a. Weekly filter, daily gate, day key, loss count
+            v.v_Weekly_MA_Fast, v.v_Weekly_MA_Slow = ind["wf"], ind["ws"]
+            wc = ind["wc"]
+            v.v_Weekly_Filter = (wc > v.v_Weekly_MA_Fast) or (wc > v.v_Weekly_MA_Slow)
+            v.v_DT_OK = True
+            if p["DTrend_Gate"] != 0:
+                v.v_DT_OK = ind["dtf"] > ind["dts"]
+                if p["DTrend_Slope_N"] > 0 and ind["dts"] > ind["dtsa"]:
+                    v.v_DT_OK = True
+            dk = mc_date_to_date(Date).toordinal() + (1 if Time >= 1500 else 0)
+            if dk != v.v_PrevDayKey:
+                v.v_DayLossRun = 0
+                v.v_DayBlock = False
+            v.v_PrevDayKey = dk
+            if acct.mp == 0:
+                if acct.total_trades != v.v_PrevTT:
+                    last = acct.net_profit - v.v_NP_Base
+                    v.v_DayLossRun = v.v_DayLossRun + 1 if last < 0 else 0
+                    if p["Day_Loss_Stop_N"] > 0 and v.v_DayLossRun >= p["Day_Loss_Stop_N"]:
+                        v.v_DayBlock = True
+                    v.v_LossRun = v.v_LossRun + 1 if last < 0 else 0
+                    if p["Loss_Pause_N"] > 0 and v.v_LossRun >= p["Loss_Pause_N"]:
+                        v.v_SkipLeft = int(p["Loss_Pause_K"])
+                        v.v_LossRun = 0
+                v.v_NP_Base = acct.net_profit
+            v.v_PrevTT = acct.total_trades
+            # 1b. Re-entry derived state
+            v.v_TrendRatio = (close - v.maBase) / v.v_Frozen_Gap if v.v_Frozen_Gap > 0 else 0.0
+            v.v_Wk_Now_Fast = wc > v.v_Weekly_MA_Fast
+            v.v_Wk_Now_Slow = wc > v.v_Weekly_MA_Slow
+            v.v_Wk_Tier_OK = not ((v.v_Wk_Entry_Fast and not v.v_Wk_Now_Fast) or
+                                  (v.v_Wk_Entry_Slow and not v.v_Wk_Now_Slow))
+            # 1c. Holiday tail and registry horizon
+            v.v_Holiday_Block = Time <= 500 and Date in self.tails
+            v.v_Registry_Expired = Date > p["Registry_Valid_Until"]
+            if v.v_Registry_Expired:
+                v.v_Holiday_Block = True
+
+        d = mc_date_to_date(Date)
+        settlement = d.isoweekday() == 3 and 15 <= d.day <= 21
+        kill = bool(p["Manual_Kill_Switch"])
+
+        # 2. Engine stop and entries
+        MP = acct.mp
+        if MP <= 0:
+            g = min(v.Current_ATR * p["SL_Multiplier"], v.Daily_ATR * p["Daily_Cap_Multiplier"])
+            if p["SL_Pct"] > 0:
+                g = min(g, close * p["SL_Pct"] / 100)
+            if p["SL_Max_Pts"] > 0:
+                g = min(g, p["SL_Max_Pts"])
+            v.v_Guard_D = g
+            stop_pts = g
+        elif p["Guard_Persist"] != 0:
+            stop_pts = v.v_Guard_D
+        else:
+            stop_pts = None
+
+        if is_close:
+            if v.v_Prev_MP == 1 and MP == 0 and v.v_Frozen_Gap > 0:
+                v.v_ReEntry_Armed = True
+                v.v_ReEntry_Price = v.v_Last_EntryPrice
+            if v.v_ReEntry_Armed:
+                if (v.v_TrendRatio <= 0 or not v.v_Weekly_Filter or v.v_Holiday_Block
+                        or settlement or v.v_Registry_Expired or kill):
+                    v.v_ReEntry_Armed = False
+                    v.v_ReEntry_Price = 0.0
+            if v.Cond_Breakout:
+                v.v_ReEntry_Armed = False
+                v.v_ReEntry_Price = 0.0
+            common = (v.v_DT_OK and not v.v_DayBlock and not kill
+                      and not v.v_Holiday_Block and not settlement)
+            if MP == 0 and v.Cond_Breakout and v.v_Weekly_Filter and common:
+                if v.v_SkipLeft > 0:
+                    v.v_SkipLeft -= 1
+                else:
+                    orders.append(Order("TL_Entry", "buy", "market"))
+                    v.v_IsReEntry = False
+            if (MP == 0 and p["ReEntry_On"] != 0 and v.v_ReEntry_Armed
+                    and (p["ReEntry_Close_Gate"] == 0 or close <= v.v_ReEntry_Price)
+                    and (p["ReEntry_Trend_Gate"] == 0 or v.v_TrendRatio >= p["ReEntry_Trend_Ratio"])
+                    and (p["ReEntry_Weekly_Gate"] == 0 or v.v_Weekly_Filter)
+                    and (p["ReEntry_MABase_Gate"] == 0 or v.maBase >= v.v_Frozen_MABase)
+                    and (p["ReEntry_WeeklyTier_Gate"] == 0 or v.v_Wk_Tier_OK)
+                    and common):
+                if v.v_SkipLeft > 0:
+                    v.v_SkipLeft -= 1
+                    v.v_ReEntry_Armed = False
+                    v.v_ReEntry_Price = 0.0
+                else:
+                    v.v_IsReEntry = True
+                    orders.append(Order("TL_ReEntry", "buy", "stop", v.v_ReEntry_Price))
+
+        # 3. Exits
+        if MP > 0:
+            ep = acct.entry_price
+            v.v_Last_EntryPrice = ep
+            if is_close and not v.v_SL_Locked:
+                v.Exit_Price_ATR = ep - v.Current_ATR * p["SL_Multiplier"]
+                v.Exit_Price_Cap = ep - v.Daily_ATR * p["Daily_Cap_Multiplier"]
+                v.Exit_Price_Pct = ep - ep * p["SL_Pct"] / 100 if p["SL_Pct"] > 0 else 0.0
+                if p["SL_Max_Pts"] > 0:
+                    v.Exit_Price_Pct = max(v.Exit_Price_Pct, ep - p["SL_Max_Pts"])
+                legs = max(v.Exit_Price_ATR, v.Exit_Price_Cap, v.Exit_Price_Pct)
+                if v.v_IsReEntry and v.v_Frozen_SL_Orig > 0:
+                    v.v_Frozen_SL = max(v.v_Frozen_SL_Orig, legs)
+                else:
+                    v.v_Frozen_SL = legs
+                    v.v_Frozen_SL_Orig = legs
+                    v.v_Frozen_Gap = ep - v.maBase
+                    v.v_Frozen_MABase = v.maBase
+                    v.v_Wk_Entry_Fast = ind["wc"] > v.v_Weekly_MA_Fast
+                    v.v_Wk_Entry_Slow = ind["wc"] > v.v_Weekly_MA_Slow
+                v.v_SL_Locked = True
+            sl = v.v_Frozen_SL
+            if close - ep >= p["stopProfitPoints_Long"]:
+                if close - ep > self.posbleProfit_Long:
+                    self.posbleProfit_Long = close - ep
+                self.stopProfitPrice_L = ep + self.posbleProfit_Long * (
+                    1.0 - p["profitReturnPrcnt_Long"] / 100.0)
+            self.v_Trail_High = max(self.v_Trail_High, v.maTrail - p["TrailOffset"])
+            trail = self.v_Trail_High
+            final = max(trail, sl, self.stopProfitPrice_L)
+            if is_close and close < final:
+                orders.append(Order("TL_SP_Gap" if final >= ep else "TL_SL_Gap", "sell", "market"))
+            elif abs(final - sl) < 0.001:
+                orders.append(Order("TL_SL", "sell", "stop", final))
+            elif self.stopProfitPrice_L > 0 and abs(final - self.stopProfitPrice_L) < 0.001:
+                orders.append(Order("TL_SP", "sell", "stop", final))
+            elif trail >= ep:
+                orders.append(Order("TL_TP", "sell", "stop", final))
+            else:
+                orders.append(Order("TL_TSL", "sell", "stop", final))
+        else:
+            v.v_SL_Locked = False
+            v.v_Frozen_SL = 0.0
+            self.posbleProfit_Long = 0.0
+            self.stopProfitPrice_L = 0.0
+            self.v_Trail_High = 0.0
+
+        # 4. Forced flat
+        if MP > 0:
+            if v.v_Registry_Expired:
+                orders.append(Order("TL_RegistryEnd", "sell", "market"))
+            elif v.v_Holiday_Block and Time >= p["Holiday_Flat_Time"]:
+                orders.append(Order("TL_Holiday", "sell", "market"))
+            elif settlement and Time >= p["Settlement_Flat_Time"]:
+                orders.append(Order("TL_Settlement", "sell", "market"))
+            if kill:
+                orders.append(Order("TL_Kill", "sell", "market"))
+
+        if is_close:
+            v.v_Prev_MP = acct.mp
+            self._ibp_close = (self.posbleProfit_Long, self.stopProfitPrice_L, self.v_Trail_High)
+        return orders, stop_pts
+
+
+def run(b45: list[Bar], mins: list[Bar], start_date: int = 0,
+        params: dict | None = None, qty: int = 2, ibp_mode: str = "close_rollback") -> Account:
+    """b45：1 分 K 聚合的 45M（呼叫端用 quotes.bars.aggregate_bars(mins, 45)；策略層不碰報價）。
+    mins：同一段 1 分 K，用來重建日 K、週 K。
+    start_date：從這天起才開始計算；之前的 K 棒只供指標暖機。
+    """
+    daily = build_daily(mins)
+    weekly = build_weekly(daily)
+    p = params or load_params()
+    tails = holiday_tails(load_strategy(CFG_KEY, check=False)["pla"])
+    sc = L1Script(b45, daily, weekly, p, tails, 0, ibp_mode)
+    sc.start = next(i for i in range(len(b45)) if sc.ready(i) and b45[i].mc_date >= start_date)
+    return run_iog(b45, sc, qty)

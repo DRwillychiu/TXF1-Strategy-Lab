@@ -14,6 +14,7 @@
 | **S3_L** VolSqueezeLong | C 類波動率（純多）| 純多 | **v1.0 (W5 PASS, 5% portfolio cap)** | `LE_VS_` / `LX_VS_` | **2026-06-23** |
 | **S3_S** VolSqueezeShort | C 類波動率（純空）| 純空 | **v1.9.6-OPT-PROD (Anti-hunt + 5-param OPT, 71T / PF 1.749 / Rule#18 7/7 PASS, 3% cap)** | `SE_VS_` / `SX_VS_` / `SX_VS_1M_Exit` / `SX_VS_SP_Armed` | **2026-07-06**（升 v1.8.0→v1.9.6）|
 | **S16_S** MACrossShort | G 類動量交叉（純空）| 純空 | **v1.5 + SetStopContract + SL_Pct=1.00 (5M 崩盤/波動收割 sniper, v1.5 baseline: 112T / +2,006,800 / PF 1.775 / MDD -18.3% / 3% cap)** | `SE_MA_` / `SX_MA_` | 2026-07-10 promote / **2026-07-26 v1.5** |
+| **L5** BreakoutLong | 箱體回補做多（純多）| 純多 | **V1.1.0**（原上架版，2026-11-26 降為模擬；`docs/decisions/l5_demote_20261126.md`）| `BL_` | **2026-11-26** |
 
 ⚠️ **S3_L 部署 caveats**：portfolio 5% 上限 + 不可加 event filter + 已配對 S3_S。詳見 [S3_VolSqueezeLong_DEPLOYMENT.md](S3_VolSqueezeLong/S3_VolSqueezeLong_DEPLOYMENT.md)。
 

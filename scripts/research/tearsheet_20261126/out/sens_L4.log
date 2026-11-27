@@ -1,0 +1,19 @@
+L4 base {'trades': 157, 'net': 476200, 'pf': 1.292, 'mdd_closed': -259000, 'win': 0.643}
+  Daily_FastMA_Len=20: lo 16 net 1024000 | hi 24 net 647800
+  Daily_SlowMA_Len=60: lo 48 net 986200 | hi 72 net 449800
+  Lookback_Bars=15: lo 12 net -190400 | hi 18 net 280000
+  Range_Shrink_Rate=0.7: lo 0.5599999999999999 net 455000 | hi 0.84 net 524800
+  Weekly_MA_Len=48: lo 38 net 313200 | hi 58 net 433600
+  ATR_Length=60: lo 48 net 463600 | hi 72 net 431200
+  ATR_Stop_Mult=2: lo 1.6 net 464800 | hi 2.4 net 465600
+  i_Buffer_ATR_Mult=0.4: lo 0.32000000000000006 net 412600 | hi 0.48 net 300400
+  Time_Limit_Bars=6: lo 5 net 415800 | hi 7 net 291000
+  Cooldown_Bars=8: lo 6 net 266400 | hi 10 net 490200
+  Time_Stop_Bars=60: lo 48 net 345600 | hi 72 net 285200
+  Trail_ATR_Mult=1.0: lo 0.8 net 442400 | hi 1.2 net 460200
+  BE_Offset_Pts=5: lo 4 net 476200 | hi 6 net 476200
+  SP_Retain_Pct=50: lo 40 net 476200 | hi 60 net 476200
+  SL_Pct=0.8: lo 0.6400000000000001 net 420800 | hi 0.96 net 387200
+  TP1_Room_Pct=20: lo 16 net 395800 | hi 24 net 370600
+  SL_Max_Pts=450: lo 360 net 476200 | hi 540 net 476200
+done L4 17 params

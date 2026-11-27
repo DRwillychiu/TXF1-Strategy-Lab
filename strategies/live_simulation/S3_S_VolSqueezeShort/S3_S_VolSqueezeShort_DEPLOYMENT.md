@@ -1,3 +1,5 @@
+> **2026-11-21 已換版：live_simulation 現行是 v0.1.0**（＝ v1.9.7 SLcap ＋ `BWPctile` 55；`Regime_FastMA`／`SlowMA` 60／160）。本檔以下是 2026-07-06 v1.9.6 上架時的紀錄，已被取代。決定 `docs/decisions/S3S_v010_20261121.md`；換版步驟 `docs/ops/S3S_rerun_20261120/S3S_v010_switch_runbook_20261121.md`；舊版 `strategies/research/archive/live_sim_until_20261121/`。
+
 # S3_S VolSqueezeShort — DEPLOYMENT (v1.9.6-OPT-PROD)
 
 **Promote 日**：2026-07-06

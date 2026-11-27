@@ -1,0 +1,35 @@
+L6 base {'trades': 148, 'net': 4364800, 'pf': 2.817, 'mdd_closed': -326400, 'win': 0.405}
+  ZLEMA_Fast=25.0: lo 20.0 net 1377200 | hi 30.0 net 1344000
+  ZLEMA_Slow=70.0: lo 56.0 net 2264400 | hi 84.0 net 1261600
+  MinSlope_Rate=0.05: lo 0.04000000000000001 net 4004800 | hi 0.06 net 2747200
+  QuickStop_MaxBars=4.0: lo 3.0 net 3832800 | hi 5.0 net 4218800
+  QS_MaxLoss_Pct=0.7: lo 0.5599999999999999 net 4200800 | hi 0.84 net 4390400
+  BE_Trigger_Pct=0.7: lo 0.5599999999999999 net 4252000 | hi 0.84 net 4352000
+  BE_Cost_Pts=20.0: lo 16.0 net 4356800 | hi 24.0 net 4326800
+  Struct_Lookback=20.0: lo 16.0 net 4381200 | hi 24.0 net 4365200
+  Struct_Buffer_Pts=12.0: lo 10.0 net 4352800 | hi 14.0 net 4354400
+  Struct_Trigger_Pct=0.6: lo 0.48 net 3861200 | hi 0.72 net 4495600
+  MaxHoldingBars=48.0: lo 38.0 net 4365600 | hi 58.0 net 4364800
+  MaxHold_Pct=2.3: lo 1.8399999999999999 net 3774800 | hi 2.76 net 4329200
+  KB_Pat_LongBody=0.5: lo 0.4 net 4364800 | hi 0.6 net 4364800
+  KB_Pat_DojiRatio=0.1: lo 0.08000000000000002 net 4364800 | hi 0.12 net 4364800
+  KB_Pat_DojiMinRange=3.0: lo 2.0 net 4364800 | hi 4.0 net 4364800
+  KB_Pat_DojiMinShadow=1.0: lo 0.8 net 4364800 | hi 1.2 net 4364800
+  ATR_Len=14.0: lo 11.0 net 4092800 | hi 17.0 net 4405200
+  StopATRMult=4.0: lo 3.0 net 4310400 | hi 5.0 net 4352800
+  SL_Pct=1.0: lo 0.8 net 4398800 | hi 1.2 net 4436400
+  Tail_NoEntry_From=415.0: lo 332.0 net 4184000 | hi 498.0 net 4459200
+  Tail_ForceExit_Time=430.0: lo 344.0 net 4086000 | hi 516.0 net 4016400
+  Tail_DayNoEntry_From=1335.0: lo 1068.0 net 3332800 | hi 1602.0 net 4337600
+  Tail_Signal_Lead_Bars=2.0: lo 1.6 net 4350400 | hi 2.4 net 4364800
+  Gap_Down_Min_Pct=0.1: lo 0.08000000000000002 net 4364800 | hi 0.12 net 4364800
+  Gap_Rise_Min_Pct=0.2: lo 0.16000000000000003 net 4364800 | hi 0.24 net 4364800
+  Gap_Scope_Bars=3.0: lo 2.0 net 4364800 | hi 4.0 net 4364800
+  Gap_KB_Scope_Bars=3.0: lo 2.0 net 4364800 | hi 4.0 net 3970400
+  Sess_Day_Start=845.0: lo 676.0 net 4364800 | hi 1014.0 net 4364800
+  Sess_Day_End=1345.0: lo 1076.0 net 4364800 | hi 1614.0 net 4364800
+  KB_Body_Long=0.75: lo 0.6000000000000001 net 4364800 | hi 0.8999999999999999 net 4364800
+  KB_Body_Mid=0.3: lo 0.24 net 4364800 | hi 0.36 net 4364800
+  KB_Body_Small=0.05: lo 0.04000000000000001 net 4364800 | hi 0.06 net 4364800
+  KB_Shadow_Ratio=2.0: lo 1.6 net 4364800 | hi 2.4 net 4364800
+done L6 33 params

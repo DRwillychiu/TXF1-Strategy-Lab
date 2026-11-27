@@ -1,0 +1,11 @@
+[PASS] params: file 23 / report 23, mismatch []
+      strategy name L3_ConsolidationLong_v1.1.0, range 2017-06-07T19:15:00 ~ 2026-11-21T05:00:00
+      slippage 1000¤ 每口, commission 無手續費 [無手續費], detail 已停用。
+[PASS] trades to 2026-09-24: 522 / 3,352,800 (baseline 522 / 3,352,800)
+[PASS] max strategy drawdown -631,200 (baseline -631,200)
+      whole report: 524 trades, net 3,200,800, PF 1.316
+      new trade: in 2026-10-08 @49594  out 2026-10-08 @49437  CL_SL  -66,800
+      new trade: in 2026-10-13 @48716  out 2026-10-14 @48513  CL_SL  -85,200
+      new trades total -152,000
+[PASS] portfolio report CL_ trades 425: missing 0, extra 0
+ALL PASS

@@ -1,0 +1,206 @@
+{
+ "D0": {
+  "all": {
+   "n": 524,
+   "win": 0.483,
+   "payoff": 1.41,
+   "exp_pts": 15.3,
+   "u_sum": 25.04,
+   "t": 2.1
+  },
+  "h1": {
+   "n": 281,
+   "win": 0.523,
+   "payoff": 1.07,
+   "exp_pts": 5.5,
+   "u_sum": 10.98,
+   "t": 1.19
+  },
+  "h2": {
+   "n": 243,
+   "win": 0.436,
+   "payoff": 1.8,
+   "exp_pts": 26.5,
+   "u_sum": 14.06,
+   "t": 1.85
+  },
+  "mdd": -612000,
+  "selfcheck": "PASS",
+  "name": "現行：收盤>MA20 或 >MA60"
+ },
+ "D1": {
+  "all": {
+   "n": 468,
+   "win": 0.483,
+   "payoff": 1.41,
+   "exp_pts": 15.3,
+   "u_sum": 23.46,
+   "t": 2.06
+  },
+  "h1": {
+   "n": 246,
+   "win": 0.528,
+   "payoff": 1.04,
+   "exp_pts": 5.2,
+   "u_sum": 10.46,
+   "t": 1.2
+  },
+  "h2": {
+   "n": 222,
+   "win": 0.432,
+   "payoff": 1.83,
+   "exp_pts": 26.5,
+   "u_sum": 13.0,
+   "t": 1.76
+  },
+  "mdd": -612000,
+  "name": "收盤>MA60",
+  "gates": {
+   "1_t": false,
+   "2_halves": false,
+   "3_mdd": true,
+   "4_plateau": null
+  },
+  "propose": false
+ },
+ "D2": {
+  "all": {
+   "n": 402,
+   "win": 0.5,
+   "payoff": 1.28,
+   "exp_pts": 12.5,
+   "u_sum": 22.35,
+   "t": 2.28
+  },
+  "h1": {
+   "n": 228,
+   "win": 0.535,
+   "payoff": 1.07,
+   "exp_pts": 7.0,
+   "u_sum": 12.82,
+   "t": 1.65
+  },
+  "h2": {
+   "n": 174,
+   "win": 0.454,
+   "payoff": 1.58,
+   "exp_pts": 19.7,
+   "u_sum": 9.53,
+   "t": 1.59
+  },
+  "mdd": -464400,
+  "name": "收盤>MA20",
+  "gates": {
+   "1_t": true,
+   "2_halves": false,
+   "3_mdd": true,
+   "4_plateau": null
+  },
+  "propose": false
+ },
+ "D3": {
+  "all": {
+   "n": 346,
+   "win": 0.503,
+   "payoff": 1.26,
+   "exp_pts": 12.0,
+   "u_sum": 20.77,
+   "t": 2.26
+  },
+  "h1": {
+   "n": 193,
+   "win": 0.544,
+   "payoff": 1.03,
+   "exp_pts": 6.8,
+   "u_sum": 12.3,
+   "t": 1.71
+  },
+  "h2": {
+   "n": 153,
+   "win": 0.451,
+   "payoff": 1.58,
+   "exp_pts": 18.7,
+   "u_sum": 8.47,
+   "t": 1.48
+  },
+  "mdd": -464400,
+  "name": "收盤>MA20 且 >MA60",
+  "gates": {
+   "1_t": true,
+   "2_halves": false,
+   "3_mdd": true,
+   "4_plateau": null
+  },
+  "propose": false
+ },
+ "D4": {
+  "all": {
+   "n": 494,
+   "win": 0.476,
+   "payoff": 1.36,
+   "exp_pts": 11.5,
+   "u_sum": 21.93,
+   "t": 1.86
+  },
+  "h1": {
+   "n": 259,
+   "win": 0.537,
+   "payoff": 1.1,
+   "exp_pts": 8.3,
+   "u_sum": 14.74,
+   "t": 1.61
+  },
+  "h2": {
+   "n": 235,
+   "win": 0.409,
+   "payoff": 1.75,
+   "exp_pts": 15.0,
+   "u_sum": 7.19,
+   "t": 0.97
+  },
+  "mdd": -769200,
+  "name": "MA20 上升（比 5 根前高）",
+  "gates": {
+   "1_t": false,
+   "2_halves": false,
+   "3_mdd": false,
+   "4_plateau": null
+  },
+  "propose": false
+ },
+ "D5": {
+  "all": {
+   "n": 773,
+   "win": 0.445,
+   "payoff": 1.42,
+   "exp_pts": 7.6,
+   "u_sum": 24.04,
+   "t": 1.59
+  },
+  "h1": {
+   "n": 389,
+   "win": 0.524,
+   "payoff": 1.17,
+   "exp_pts": 9.6,
+   "u_sum": 20.12,
+   "t": 1.68
+  },
+  "h2": {
+   "n": 384,
+   "win": 0.365,
+   "payoff": 1.86,
+   "exp_pts": 5.5,
+   "u_sum": 3.91,
+   "t": 0.42
+  },
+  "mdd": -1426800,
+  "name": "不看日線（對照）",
+  "gates": {
+   "1_t": false,
+   "2_halves": false,
+   "3_mdd": false,
+   "4_plateau": null
+  },
+  "propose": false
+ }
+}

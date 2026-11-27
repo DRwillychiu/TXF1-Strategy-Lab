@@ -107,6 +107,8 @@ LIVE = ["L1_TrendLong", "L2_TrendShort", "L3_ConsolidationLong", "L4_Consolidati
 def test_live_file_has_the_table_before_the_next_deferred_settlement(name):
     """提醒閘：下一個順延結算日前 45 天起，上架檔必須已有遞延表（第一個是 2027-09-16 → 2027-08-02 起擋推送）。"""
     p = ROOT / "strategies/live" / name / f"{name}.pla"
+    if not p.exists():                       # L5 2026-11-26 降為模擬：模擬盤也要照表
+        p = ROOT / "strategies/live_simulation" / name / f"{name}.pla"
     skip, add = expected_table(registry_year(p))
     if not add:
         pytest.skip("no deferred settlement inside the registry")

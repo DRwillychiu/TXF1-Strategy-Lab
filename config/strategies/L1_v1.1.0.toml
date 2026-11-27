@@ -1,0 +1,37 @@
+# L1_v1.1.0 參數（＝ .pla 預設值；載入時自動比對，不一致即紅燈）
+pla = "strategies/live/L1_TrendLong/L1_TrendLong.pla"
+mc_load_name = "WILLY_ATR_LONG_60M"
+
+[params]
+Length60 = 61
+Entry_Multiplier = 2.0
+SL_Multiplier = 1.5
+Daily_Cap_Multiplier = 0.5
+SL_Pct = 0.5
+Length20 = 55
+TrailOffset = 50
+stopProfitPoints_Long = 200
+profitReturnPrcnt_Long = 55
+ATR_Length = 20
+Manual_Kill_Switch = false
+Holiday_Flat_Time = 345
+Registry_Valid_Until = 1271231
+Settlement_Flat_Time = 1230
+Weekly_MA_Fast = 20
+Weekly_MA_Slow = 60
+ReEntry_On = 1
+ReEntry_Close_Gate = 1
+ReEntry_Trend_Gate = 1
+ReEntry_Weekly_Gate = 1
+ReEntry_MABase_Gate = 0
+ReEntry_WeeklyTier_Gate = 0
+ReEntry_Trend_Ratio = 0.20
+DTrend_Gate = 1
+DTrend_Fast = 20
+DTrend_Slow = 60
+Loss_Pause_N = 3
+Loss_Pause_K = 1
+SL_Max_Pts = 450
+Day_Loss_Stop_N = 0
+DTrend_Slope_N = 4
+Guard_Persist = 1

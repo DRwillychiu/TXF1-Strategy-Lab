@@ -1,0 +1,26 @@
+params report 41, pla 41
+param diffs: 0
+開始日期: 2024-12-16 10:45:00
+結束日期: 2026-11-21 05:00:00
+滑價: 1000¤ 每口
+佣金: 無手續費 [無手續費]
+壓縮: 15 Minutes
+細部資料: 已停用。
+每點的契約價值: 200
+原始資本: 2000000
+report trades 94
+portfolio L5 trades total 230
+portfolio L5 trades from 2024-12-16: 94
+trade-by-trade diffs: 0
+year 2024: trades 2 net -19600 wins 1
+year 2025: trades 43 net 328600 wins 26
+year 2026: trades 49 net 1006800 wins 38
+net total 1315800
+losses >=300 pts per contract: [(datetime.date(2026, 2, 5), 'BL_Entry_Mid', 2, 320, -132000), (datetime.date(2026, 6, 10), 'BL_Entry_Mid', 2, 668, -271200), (datetime.date(2026, 7, 13), 'BL_Entry_Mid', 2, 558, -227200), (datetime.date(2026, 8, 24), 'BL_Entry_Mid', 2, 441, -180400), (datetime.date(2026, 9, 11), 'BL_Entry_Mid', 2, 1071, -432400), (datetime.date(2026, 10, 12), 'BL_Entry_Mid', 2, 313, -129200), (datetime.date(2026, 10, 15), 'BL_Entry_Bot', 2, 524, -213600)]
+trades since 2026-10-05: [(datetime.date(2026, 10, 12), 'BL_Entry_Mid', 'BL_TimeExit_Mid', -313, -129200), (datetime.date(2026, 10, 13), 'BL_Entry_Bot', 'BL_SP1_Bot', 22, 4800), (datetime.date(2026, 10, 15), 'BL_Entry_Bot', 'BL_SL_Bot', -524, -213600)]
+last trade entry 2026-10-15 00:00:00 exit 2026-10-15 00:00:00 09:00:00
+closed-trade MDD 1058800 (micro 52940, 35.3% of 150k) peak 2026-07-08 00:00:00 trough 2026-10-15 00:00:00
+report MaxDD intraday -1308400 -> micro 65420 = 43.6% of 150k
+net micro 65790; 2026 micro 50340
+since 10/5 net -338000 micro -16900
+max single loss -432400 micro -21620 = 14.4% of 150k
