@@ -1,5 +1,5 @@
-# L3 V1.1.0（上架版，＝ v18.4 ＋ 2027 假日表）參數（＝ .pla 預設值；載入時自動比對，不一致即紅燈）
-pla = "strategies/live/L3_ConsolidationLong/L3_ConsolidationLong.pla"
+# L3 V1.1.0（2026-11-19～12-03 上架版，＝ v18.4 ＋ 2027 假日表；12/3 起上架是 V1.2.0，Python 移植仍是 V1.1.0）參數（＝ .pla 預設值；載入時自動比對，不一致即紅燈）
+pla = "strategies/research/L3_ConsolidationLong/L3_v1.1.0/L3_ConsolidationLong_v1.1.0.pla"
 mc_load_name = "STRATEGY_WILLY_LONG_C"
 
 [params]

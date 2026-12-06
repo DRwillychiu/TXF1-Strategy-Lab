@@ -1,0 +1,347 @@
+{
+    Hammer_Long_v0.0.6   (2026-12-02, research only, not live)
+    Data1: TXF1 1 minute (orders). Data2: TXF1 60 minutes (signals).
+    Both use the same session template (day 08:45-13:45, night 15:00-05:00).
+    IOG off. No pyramiding. Bar timestamps are end times.
+    Strategy Properties: Max bars back = 100.
+    Volume uses Ticks (= total volume when the chart builds volume on Trade Volume).
+    The Volume keyword is up+down volume, which is 0 in TXF1 history before 2025/10/30.
+    Format Instrument > Settings > Data Range: start 2000/01/04 for full history.
+
+    Changes vs v0.0.3:
+    1. Signals read Data2 directly. No home-made blocks.
+       A Data2 bar is used on the first Data1 bar whose time >= its close
+       (same minute when present; one minute later if that minute is missing,
+       audit line HM_LATE).
+    2. Every rule number is an input for optimization.
+    3. Flat window: from DayFlatFrom to DayFlatCheck (13:40-13:44) and
+       NightFlatFrom to NightFlatCheck (04:55-04:59) the strategy sends a
+       market sell every minute until flat. No new entry in the window.
+       On the check minute it prints HM_FLATCHECK with the position;
+       HM_FLAT_FAIL if still long.
+
+    Changes vs v0.0.4:
+    4. Settlement day (day session closes 13:30): flat window is
+       SettleFlatFrom to SettleFlatCheck (12:50-13:00). Market sell every
+       minute until flat. No new entry from 12:49 to the day close.
+       On the check minute it prints HM_SETTLECHECK; HM_SETTLE_FAIL if long.
+       Settlement day = first trading day on or after the 3rd Wednesday of
+       the month. Known at the day open. Checked on the day session only.
+       2018-2026 data: 107 of 107 days match the 13:30 close.
+
+    Changes vs v0.0.5:
+    5. No entry close to the session flat window. The entry is skipped when
+       the minutes from the entry bar to the start of the next flat window
+       (13:40, 04:55, settlement day 12:50) are fewer than MinHoldToFlat.
+       60 = skip the 12:45 and 04:00 signal bars. 0 = off.
+}
+
+Inputs:
+    { position }
+    EntryQty(2), HalfQty(1),
+    { down wave }
+    WaveLen(5), FadeDropPct(0.37632523647990723),
+    { trend: TrendMode 0 non-uptrend, 1 uptrend, 2 both }
+    TrendLen(20), TrendShift(5), TrendMode(0),
+    { volume }
+    VolLen(14), VolMult(1.5),
+    { hammer: CandleColor 0 both, 1 close>open, 2 close<open }
+    CandleColor(2), WickMult(2), UpperMaxRatio(1), MinBody(1), MaxLowerWick(0),
+    { stop: StopMode 0 = Data2 close <= stop, 1 = also intrabar touch }
+    StopFrac(0.3333333), StopMode(0), LowBreakFrom(2), MoveBar(2),
+    { take profit }
+    MALen(5), TargetLen(5), EntryCheckSlip(5),
+    { session flat window }
+    FlatOn(true),
+    DayFlatFrom(1340), DayFlatCheck(1344),
+    NightFlatFrom(455), NightFlatCheck(459),
+    { settlement day flat window }
+    SettleOn(true), SettleFlatFrom(1250), SettleFlatCheck(1300),
+    { minimum minutes between the entry and the next flat window, 0 = off }
+    MinHoldToFlat(60),
+    DayEnd(1345), NightEnd(500),
+    PrintAudit(true);
+
+Variables:
+    J(0), K(0), SwapValue(0), TickPts(0), Need(0),
+    MinOfDay(0), D2Stamp(0), LastD2Stamp(0), MinuteKey(0), PriorKey(0),
+    SessionBreak(false), NewD2Bar(false), LateD2Bar(false), D2Last(false),
+    InOrderZone(false), IsCheckBar(false), NoEntryZone(false),
+    DayFrom(0), DayChk(0), NightFrom(0), NightChk(0), DayEndM(0), NightEndM(0),
+    SetFrom(0), SetChk(0), InDaySess(false), CurDayDate(0), PrevDayDate(0),
+    ThirdWed(0), SettleDay(false), SettleNow(false),
+    MinToFlat(0), TooLate(false),
+    HistoryCount(0),
+    FinOpen(0), FinHigh(0), FinLow(0), FinClose(0), FinVolume(0),
+    MeanShort(0), TrendNow(0), TrendOld(0), TrendOK(false),
+    DownWave(false), WasDownWave(false), WaveUsed(false), DropPct(0),
+    MedianVolume(0), VolRatio(0),
+    BodySize(0), LowerWick(0), UpperWick(0), ColorOK(false), HammerOK(false),
+    CandidateStop(0), CandidateTarget(0), SignalOK(false),
+    WickStop(0), ActiveStop(0), TargetPrice(0),
+    HeldBars(0), WasLong(false), StopMoved(false), TailArmed(false),
+    EntryInvalid(false), ExitFlat(false), ExitCode(0), HalfOut(false),
+    RestQty(0), TargetLimit(0);
+
+Arrays:
+    VolWindow[100](0);
+
+TickPts = MinMove / PriceScale;
+Need = MaxList(TrendLen + TrendShift, VolLen, WaveLen, MALen, TargetLen) + 1;
+
+{ ---------- clock ---------- }
+MinOfDay = IntPortion(Time / 100) * 60 + Mod(Time, 100);
+DayFrom = IntPortion(DayFlatFrom / 100) * 60 + Mod(DayFlatFrom, 100);
+DayChk = IntPortion(DayFlatCheck / 100) * 60 + Mod(DayFlatCheck, 100);
+NightFrom = IntPortion(NightFlatFrom / 100) * 60 + Mod(NightFlatFrom, 100);
+NightChk = IntPortion(NightFlatCheck / 100) * 60 + Mod(NightFlatCheck, 100);
+DayEndM = IntPortion(DayEnd / 100) * 60 + Mod(DayEnd, 100);
+NightEndM = IntPortion(NightEnd / 100) * 60 + Mod(NightEnd, 100);
+
+SetFrom = IntPortion(SettleFlatFrom / 100) * 60 + Mod(SettleFlatFrom, 100);
+SetChk = IntPortion(SettleFlatCheck / 100) * 60 + Mod(SettleFlatCheck, 100);
+
+{ ---------- settlement day (day session bars only) ---------- }
+InDaySess = MinOfDay > 525 and MinOfDay <= DayEndM;
+if InDaySess and Date <> CurDayDate then begin
+    PrevDayDate = CurDayDate;
+    CurDayDate = Date;
+    { day of month of the 3rd Wednesday: first Wednesday + 14 }
+    ThirdWed = 1 + Mod(3 - DayOfWeek(Date - DayOfMonth(Date) + 1) + 7, 7) + 14;
+    if PrevDayDate = 0 then
+        SettleDay = DayOfMonth(Date) = ThirdWed
+    else
+        SettleDay = DayOfMonth(Date) >= ThirdWed
+            and (IntPortion(PrevDayDate / 100) <> IntPortion(Date / 100)
+                or DayOfMonth(PrevDayDate) < ThirdWed);
+end;
+SettleNow = SettleOn and FlatOn and SettleDay and InDaySess and Date = CurDayDate;
+
+MinuteKey = DateToJulian(Date) * 1440 + MinOfDay;
+SessionBreak = PriorKey > 0 and MinuteKey - PriorKey > 60;
+
+{ an order sent on minute From-1 .. Check-1 fills From .. Check }
+InOrderZone = (FlatOn and (
+    (MinOfDay >= DayFrom - 1 and MinOfDay <= DayChk - 1) or
+    (MinOfDay >= NightFrom - 1 and MinOfDay <= NightChk - 1)))
+    or (SettleNow and MinOfDay >= SetFrom - 1 and MinOfDay <= SetChk - 1);
+IsCheckBar = (FlatOn and (
+    (MinOfDay >= DayChk and MinOfDay <= DayEndM) or
+    (MinOfDay >= NightChk and MinOfDay <= NightEndM)))
+    or (SettleNow and MinOfDay >= SetChk);
+NoEntryZone = InOrderZone or IsCheckBar;
+
+{ minutes from the entry bar (next minute) to the start of the next flat window }
+if SettleNow then
+    MinToFlat = SetFrom - MinOfDay - 1
+else if InDaySess then
+    MinToFlat = DayFrom - MinOfDay - 1
+else if MinOfDay > DayEndM then
+    MinToFlat = NightFrom + 1440 - MinOfDay - 1
+else
+    MinToFlat = NightFrom - MinOfDay - 1;
+TooLate = FlatOn and MinHoldToFlat > 0 and MinToFlat < MinHoldToFlat;
+
+{ ---------- new Data2 bar ---------- }
+D2Stamp = DateToJulian(Date of Data2) * 1440
+    + IntPortion((Time of Data2) / 100) * 60 + Mod(Time of Data2, 100);
+NewD2Bar = LastD2Stamp > 0 and D2Stamp <> LastD2Stamp;
+LateD2Bar = NewD2Bar and Time <> Time of Data2;
+if LastD2Stamp = 0 or NewD2Bar then
+    LastD2Stamp = D2Stamp;
+D2Last = Time of Data2 = DayEnd or Time of Data2 = NightEnd;
+
+if LateD2Bar and PrintAudit then
+    Print("HM_LATE date=", Date:7:0, " time=", Time:4:0,
+        " d2time=", (Time of Data2):4:0);
+
+{ ---------- position bookkeeping ---------- }
+ExitFlat = false;
+ExitCode = 0;
+HalfOut = false;
+
+if MarketPosition = 1 then begin
+    if not WasLong then begin
+        HeldBars = 0;
+        StopMoved = false;
+        TailArmed = false;
+        EntryInvalid = Open <= WickStop
+            or TargetPrice <= Open + EntryCheckSlip;
+        if PrintAudit then
+            Print("HM_FILL date=", Date:7:0, " time=", Time:4:0,
+                " open=", Open:8:0, " stop=", WickStop:8:0,
+                " target=", TargetPrice:8:0, " invalid=", EntryInvalid);
+    end;
+    if EntryInvalid then
+        ExitCode = 1;
+    if InOrderZone or IsCheckBar or (FlatOn and SessionBreak) then
+        ExitFlat = true;
+end;
+
+if IsCheckBar and PrintAudit and
+    (MinOfDay = DayChk or MinOfDay = NightChk) then begin
+    Print("HM_FLATCHECK date=", Date:7:0, " time=", Time:4:0,
+        " mp=", MarketPosition:2:0);
+    if MarketPosition <> 0 then
+        Print("HM_FLAT_FAIL date=", Date:7:0, " time=", Time:4:0,
+            " qty=", CurrentContracts:2:0);
+end;
+
+if SettleNow and PrintAudit and MinOfDay = SetChk then begin
+    Print("HM_SETTLECHECK date=", Date:7:0, " time=", Time:4:0,
+        " mp=", MarketPosition:2:0);
+    if MarketPosition <> 0 then
+        Print("HM_SETTLE_FAIL date=", Date:7:0, " time=", Time:4:0,
+            " qty=", CurrentContracts:2:0);
+end;
+
+{ ---------- Data2 bar logic ---------- }
+if NewD2Bar then begin
+    HistoryCount = HistoryCount + 1;
+    SignalOK = false;
+
+    if HistoryCount > Need then begin
+        FinOpen = Open of Data2;
+        FinHigh = High of Data2;
+        FinLow = Low of Data2;
+        FinClose = Close of Data2;
+        FinVolume = Ticks of Data2;
+
+        MeanShort = FinClose;
+        for J = 1 to MALen - 1 begin
+            MeanShort = MeanShort + Close[J] of Data2;
+        end;
+        MeanShort = MeanShort / MALen;
+
+        DownWave = Close[1] of Data2 < Close[WaveLen] of Data2;
+        if not DownWave or not WasDownWave then
+            WaveUsed = false;
+
+        DropPct = 0;
+        if Close[WaveLen] of Data2 > 0 then
+            DropPct = 100 * (Close[WaveLen] of Data2 - Close[1] of Data2)
+                / Close[WaveLen] of Data2;
+
+        TrendNow = 0;
+        TrendOld = 0;
+        for J = 1 to TrendLen begin
+            TrendNow = TrendNow + Close[J] of Data2;
+            TrendOld = TrendOld + Close[J + TrendShift] of Data2;
+        end;
+        TrendOK = TrendMode = 2
+            or (TrendMode = 0 and TrendNow <= TrendOld)
+            or (TrendMode = 1 and TrendNow > TrendOld);
+
+        for J = 1 to VolLen begin
+            VolWindow[J] = Ticks[J] of Data2;
+        end;
+        for J = 2 to VolLen begin
+            K = J;
+            while K > 1 begin
+                if VolWindow[K] < VolWindow[K - 1] then begin
+                    SwapValue = VolWindow[K];
+                    VolWindow[K] = VolWindow[K - 1];
+                    VolWindow[K - 1] = SwapValue;
+                    K = K - 1;
+                end else
+                    K = 1;
+            end;
+        end;
+        if Mod(VolLen, 2) = 0 then
+            MedianVolume = (VolWindow[IntPortion(VolLen / 2)] + VolWindow[IntPortion(VolLen / 2) + 1]) / 2
+        else
+            MedianVolume = VolWindow[IntPortion((VolLen + 1) / 2)];
+        VolRatio = 0;
+        if MedianVolume > 0 then
+            VolRatio = FinVolume / MedianVolume;
+
+        BodySize = AbsValue(FinClose - FinOpen);
+        LowerWick = MinList(FinOpen, FinClose) - FinLow;
+        UpperWick = FinHigh - MaxList(FinOpen, FinClose);
+        ColorOK = CandleColor = 0
+            or (CandleColor = 1 and FinClose > FinOpen)
+            or (CandleColor = 2 and FinClose < FinOpen);
+        HammerOK = BodySize >= MinBody and ColorOK
+            and LowerWick >= WickMult * BodySize
+            and UpperWick <= UpperMaxRatio * BodySize
+            and (MaxLowerWick <= 0 or LowerWick <= MaxLowerWick);
+
+        CandidateStop = IntPortion(MinList(FinOpen, FinClose) - LowerWick * StopFrac);
+        CandidateTarget = High[1] of Data2;
+        for J = 2 to TargetLen begin
+            CandidateTarget = MaxList(CandidateTarget, High[J] of Data2);
+        end;
+
+        SignalOK = DownWave and DropPct > FadeDropPct and TrendOK
+            and HammerOK and VolRatio >= VolMult;
+
+        if PrintAudit then
+            Print("HM_BAR date=", Date:7:0, " d2time=", (Time of Data2):4:0,
+                " drop=", DropPct:8:4, " volratio=", VolRatio:8:4,
+                " body=", BodySize:8:0, " lower=", LowerWick:8:0,
+                " upper=", UpperWick:8:0, " trend=", TrendOK,
+                " mp=", MarketPosition:2:0, " used=", WaveUsed,
+                " pass=", SignalOK);
+
+        if MarketPosition = 1 then begin
+            HeldBars = HeldBars + 1;
+            if not ExitFlat and ExitCode = 0 then begin
+                if FinClose <= ActiveStop then
+                    ExitCode = 2
+                else if HeldBars >= LowBreakFrom
+                    and FinClose <= Low[1] of Data2 then
+                    ExitCode = 3
+                else begin
+                    if HeldBars = MoveBar and FinLow <= WickStop
+                        and FinClose > WickStop then begin
+                        ActiveStop = FinLow;
+                        StopMoved = true;
+                    end;
+                    if not TailArmed and FinClose > MeanShort then begin
+                        TailArmed = true;
+                        if CurrentContracts > HalfQty then
+                            HalfOut = true;
+                    end;
+                end;
+            end;
+        end else if SignalOK and not WaveUsed and not D2Last
+            and not NoEntryZone and not TooLate then begin
+            WickStop = CandidateStop;
+            ActiveStop = CandidateStop;
+            TargetPrice = CandidateTarget;
+            WaveUsed = true;
+            Buy ("HM_Entry") EntryQty contracts next bar at market;
+        end;
+    end;
+
+    WasDownWave = DownWave;
+end;
+
+{ ---------- orders: every stop and flat exit has no quantity = all contracts ---------- }
+if MarketPosition = 1 then begin
+    if ExitFlat then
+        Sell ("HM_Flat") next bar at market
+    else if ExitCode = 1 then
+        Sell ("HM_Invalid") next bar at market
+    else if ExitCode = 2 then
+        Sell ("HM_CloseStop") next bar at market
+    else if ExitCode = 3 then
+        Sell ("HM_LowBreak") next bar at market
+    else begin
+        if HalfOut then
+            Sell ("HM_MAHalf") HalfQty contracts next bar at market;
+        if StopMode = 1 or StopMoved then
+            Sell ("HM_Stop") next bar at ActiveStop stop;
+        { remaining contracts after the MA half exit go out at the target }
+        if TailArmed then begin
+            TargetLimit = TargetPrice + TickPts;
+            RestQty = CurrentContracts;
+            if HalfOut then
+                RestQty = CurrentContracts - HalfQty;
+            Sell ("HM_Target") RestQty contracts next bar at TargetLimit limit;
+        end;
+    end;
+end;
+
+PriorKey = MinuteKey;
+WasLong = MarketPosition = 1;

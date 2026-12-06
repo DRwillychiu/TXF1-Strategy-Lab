@@ -1,0 +1,18 @@
+cd "C:\Users\WILLY CHIU\Desktop\TXF1-Strategy-Lab\handoff_6be90b40ccf54e9eb0b5b3b4938a1757\package"
+
+python -I -X utf8 scripts/research/rebound_20261127/oracle_full.py
+
+python -I -X utf8 scripts/research/rebound_20261127/oracle_summary.py
+
+python -I -X utf8 scripts/research/rebound_20261127/oracle_sensitivity.py
+
+python -I -X utf8 scripts/research/rebound_20261127/support_replication.py
+
+python -I -X utf8 scripts/research/rebound_20261127/oracle_report.py
+
+python -I -X utf8 scripts/research/rebound_20261127/oracle_verify.py
+
+Expected verification: passed 11, total 11.
+Required source: .cache/quotes_merged/TXF1_1min_merged_20261125.txt
+Required packages: numpy, pandas, matplotlib.
+

@@ -1,0 +1,13 @@
+{
+  "file": "STEP4_criteria_LOCKED_20261127_1947.md",
+  "sha256": "577bf8e73e01f5f18018fe4a4f750cebde8ae0a59b76a4d65e3002895aa89aab",
+  "locked_at": "2026-11-27T19:47:41+08:00",
+  "decision_event": "ev_20261127194738_276f",
+  "willy_quote": "照草稿寫死",
+  "data_read_before_lock": [
+    "data/raw/taifex_margin (官方公告)",
+    "data/raw/yuanta_pcf (ETF 申購買回清單)",
+    "TXF1 1 分 K 2000–2017（前置研究）"
+  ],
+  "not_read_before_lock": "TXF1 1 分 K 2018-01-01 以後"
+}

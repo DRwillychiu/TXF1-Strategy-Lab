@@ -1,0 +1,12 @@
+i,entry_time,first_low,signal_price,fill_price,paid_above_low,protective_distance,fill_bar_below_pullback,held_broke_pullback,break_min,worst_held_pts,best_later_pts,best_before_exit_pts,tp1_distance,tp2_distance,horizon_has_tp1_space,horizon_has_tp2_space,stop_first,tp1,tp2,net,pullback_25_filled,pullback_25_price,pullback_25_net,pullback_50_filled,pullback_50_price,pullback_50_net,pullback_75_filled,pullback_75_price,pullback_75_net
+645683,2009-02-24 09:10:00,4334.0,4341.0,4341.0,7.0,41.0,False,False,,-3.0,39.0,11.0,6.0,12.0,True,True,False,True,True,3390.472,True,4335.0,3390.568,True,4337.0,3390.536,True,4339.0,3390.504
+651456,2009-03-23 10:40:00,5028.0,5034.0,5034.0,6.0,16.0,False,False,,0.0,65.0,9.0,5.0,9.0,True,True,False,True,True,2579.4000000000005,False,,0.0,False,,0.0,False,,0.0
+663163,2009-05-19 11:17:00,6763.0,6768.0,6768.0,5.0,32.0,False,True,7.0,-35.0,3.0,3.0,4.0,8.0,False,False,True,False,False,-15047.991999999998,False,,0.0,False,,0.0,True,6766.0,-6448.132
+664714,2009-05-26 12:19:00,6693.0,6696.0,6696.0,3.0,27.0,False,True,7.0,-27.0,9.0,9.0,6.0,11.0,True,False,False,True,False,-5447.032000000001,False,,0.0,False,,0.0,True,6695.0,-5247.02
+675295,2009-07-16 09:09:00,6751.0,6760.0,6760.0,9.0,29.0,False,False,,2.0,25.0,,5.0,9.0,True,True,False,True,True,2551.784,False,,0.0,False,,0.0,False,,0.0
+678096,2009-07-29 10:51:00,7081.0,7084.0,7084.0,3.0,27.0,True,True,1.0,-4.0,20.0,4.0,6.0,11.0,True,True,False,True,True,3146.588,True,7082.0,3146.62,True,7082.0,3146.62,True,7083.0,3146.604
+681097,2009-08-13 10:52:00,6988.0,6992.0,6992.0,4.0,21.0,False,True,2.0,-5.0,24.0,14.0,8.0,16.0,True,True,False,True,True,4548.032000000001,False,,0.0,True,6990.0,4548.064,True,6991.0,4548.048
+691289,2009-09-30 11:20:00,7496.0,7499.0,7497.0,1.0,21.0,True,True,16.0,-17.0,11.0,11.0,6.0,11.0,True,False,False,True,False,-2659.9040000000005,True,7497.0,-2659.9040000000005,True,7497.0,-2659.9040000000005,True,7497.0,-2659.9040000000005
+692499,2009-10-06 11:22:00,7517.0,7523.0,7523.0,6.0,14.0,False,True,5.0,-16.0,3.0,3.0,3.0,6.0,False,False,True,False,False,-7860.216000000001,False,,0.0,False,,0.0,False,,0.0
+696254,2009-10-23 09:12:00,7598.0,7605.0,7605.0,7.0,27.0,False,False,,-5.0,10.0,4.0,4.0,8.0,True,True,False,True,True,2138.272,False,,0.0,False,,0.0,True,7603.0,2138.304
+697518,2009-10-29 10:17:00,7338.0,7339.0,7338.0,0.0,19.0,False,True,1.0,-28.0,9.0,9.0,5.0,10.0,True,False,False,True,False,-4057.332,True,7338.0,-4057.3320000000003,True,7338.0,-4057.3320000000003,True,7338.0,-4057.3320000000003

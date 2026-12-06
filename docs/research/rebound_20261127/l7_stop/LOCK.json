@@ -1,0 +1,25 @@
+{
+ "criteria_file": "L7_STOP_CRITERIA_20261204.md",
+ "criteria_sha256": "2593f291582161610edca2f87d1ea5b6b879d69af23296838e9995fd3d51bd53",
+ "engine_sha256": "ed5aea9f45a2c7fb11d409c0252f981fa669609bad0ce853b0b5f7dc66334dcc",
+ "locked_at": "2026-12-04T13:08:18",
+ "trials_before": 1062,
+ "trials_after": 1069,
+ "stress_cap_pct": 17.0,
+ "cost_keep": 0.9,
+ "overshoot_keep": 0.7,
+ "top5_keep": 0.9,
+ "stress_slip": 20.0,
+ "ks": [
+  1.5,
+  2.0,
+  2.5
+ ],
+ "tf_main": 15,
+ "tf_contrast": 30,
+ "time_bars": 1,
+ "frozen_hashes": {
+  "Hammer_Long_v0.0.11_frozen.txt": "7352f15228c9e1a302f6a4d7e27bcfc6f0b4614aa3429c9dc91f6b40125d7d91",
+  "hammer_v011_ref.py": "8a13da44c1924af19393dca3663e42f34fb053143b7756e774d909c954e1a15e"
+ }
+}

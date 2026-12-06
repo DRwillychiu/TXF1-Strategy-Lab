@@ -1,0 +1,15 @@
+{
+ "k": 0.37,
+ "k_raw": 0.3654623618846392,
+ "k_old_median_2018_2025": 0.6234549752896715,
+ "criteria_file": "L7_ATR_BLIND_CRITERIA_20261204.md",
+ "criteria_sha256": "ce6eec498d28dc35748a124191a250f687b3f97bc5c5941a1ff5ada337db973c",
+ "locked_at": "2026-12-04T11:53:30",
+ "trials_after": 1062,
+ "placebo_draws": 10000,
+ "seed": 20261204,
+ "frozen_hashes": {
+  "Hammer_Long_v0.0.11_frozen.txt": "7352f15228c9e1a302f6a4d7e27bcfc6f0b4614aa3429c9dc91f6b40125d7d91",
+  "hammer_v011_ref.py": "8a13da44c1924af19393dca3663e42f34fb053143b7756e774d909c954e1a15e"
+ }
+}

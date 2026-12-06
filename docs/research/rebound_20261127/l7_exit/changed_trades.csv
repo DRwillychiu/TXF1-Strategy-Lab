@@ -1,0 +1,71 @@
+﻿做法,進場時間,原版淨點,新淨點,原版出場,新出場
+第二口停在進場價｜盤中碰到就出,2026-03-02 17:01:00,471.0,102.0,HM_MAHalfx1+HM_LowBreakx1,HM_MAHalfx1+HM_BEsx1
+第二口停在進場價｜盤中碰到就出,2026-03-05 17:01:00,350.0,257.0,HM_MAHalfx1+HM_LowBreakx1,HM_MAHalfx1+HM_BEsx1
+第二口停在進場價｜盤中碰到就出,2026-03-20 19:01:00,22.0,193.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_BEsx1
+第二口停在進場價｜盤中碰到就出,2026-07-24 00:01:00,349.0,97.0,HM_MAHalfx1+HM_Flatx1,HM_MAHalfx1+HM_BEsx1
+第二口停在進場價｜盤中碰到就出,2026-07-24 23:01:00,59.0,214.0,HM_MAHalfx1+HM_LowBreakx1,HM_MAHalfx1+HM_BEsx1
+第二口停在進場價｜盤中碰到就出,2026-10-15 17:01:00,-292.0,96.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_BEsx1
+第二口停在進場價｜盤中碰到就出,2026-11-16 21:01:00,440.0,64.0,HM_MAHalfx1+HM_Targetx1,HM_MAHalfx1+HM_BEsx1
+第二口停在進場價｜1 分 K 收盤破就出,2026-03-02 17:01:00,471.0,91.0,HM_MAHalfx1+HM_LowBreakx1,HM_MAHalfx1+HM_BEcx1
+第二口停在進場價｜1 分 K 收盤破就出,2026-03-20 19:01:00,22.0,193.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_BEcx1
+第二口停在進場價｜1 分 K 收盤破就出,2026-07-24 00:01:00,349.0,77.0,HM_MAHalfx1+HM_Flatx1,HM_MAHalfx1+HM_BEcx1
+第二口停在進場價｜1 分 K 收盤破就出,2026-07-24 23:01:00,59.0,201.0,HM_MAHalfx1+HM_LowBreakx1,HM_MAHalfx1+HM_BEcx1
+第二口停在進場價｜1 分 K 收盤破就出,2026-10-15 17:01:00,-292.0,97.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_BEcx1
+第二口停在進場價｜1 分 K 收盤破就出,2026-11-16 21:01:00,440.0,51.0,HM_MAHalfx1+HM_Targetx1,HM_MAHalfx1+HM_BEcx1
+第二口停在進場價｜60 分 K 收盤破就出,2026-10-15 17:01:00,-292.0,49.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_BE60x1
+整組不賠（第二口最多吐回第一口賺的）｜盤中碰到就出,2026-10-15 17:01:00,-292.0,-20.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_BEsx1
+整組不賠（第二口最多吐回第一口賺的）｜盤中碰到就出,2026-11-16 21:01:00,440.0,-20.0,HM_MAHalfx1+HM_Targetx1,HM_MAHalfx1+HM_BEsx1
+整組不賠（第二口最多吐回第一口賺的）｜1 分 K 收盤破就出,2026-10-15 17:01:00,-292.0,-72.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_BEcx1
+整組不賠（第二口最多吐回第一口賺的）｜1 分 K 收盤破就出,2026-11-16 21:01:00,440.0,-31.0,HM_MAHalfx1+HM_Targetx1,HM_MAHalfx1+HM_BEcx1
+現在的停損線｜1 分 K 收盤破就出,2025-03-31 11:46:00,-56.0,-94.0,HM_Flatx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2025-05-29 23:01:00,-260.0,-128.0,HM_CloseStopx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2025-07-08 03:01:00,-104.0,-76.0,HM_Flatx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-02-06 00:01:00,587.0,-102.0,HM_MAHalfx1+HM_Targetx1,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-03-20 19:01:00,22.0,147.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_TFStopx1
+現在的停損線｜1 分 K 收盤破就出,2026-03-31 16:01:00,472.0,-366.0,HM_MAHalfx1+HM_Targetx1,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-06-06 01:01:00,-218.0,-276.0,HM_CloseStopx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-06-26 11:46:00,-488.0,-470.0,HM_Flatx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-07-24 23:01:00,59.0,16.0,HM_MAHalfx1+HM_LowBreakx1,HM_MAHalfx1+HM_TFStopx1
+現在的停損線｜1 分 K 收盤破就出,2026-07-30 11:46:00,-554.0,-224.0,HM_CloseStopx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-10-15 17:01:00,-292.0,-126.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_TFStopx1
+現在的停損線｜1 分 K 收盤破就出,2026-10-30 09:46:00,-298.0,-254.0,HM_CloseStopx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-11-03 02:01:00,-416.0,-154.0,HM_CloseStopx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-11-16 21:01:00,440.0,-101.0,HM_MAHalfx1+HM_Targetx1,HM_MAHalfx1+HM_TFStopx1
+現在的停損線｜1 分 K 收盤破就出,2026-11-19 11:46:00,-1092.0,-1002.0,HM_Flatx2,HM_TFStopx2
+現在的停損線｜1 分 K 收盤破就出,2026-11-20 21:01:00,857.0,-164.0,HM_MAHalfx1+HM_Targetx1,HM_TFStopx2
+現在的停損線｜盤中碰到就出,2025-03-31 11:46:00,-56.0,-84.0,HM_Flatx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2025-05-29 23:01:00,-260.0,-120.0,HM_CloseStopx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2025-07-08 03:01:00,-104.0,-78.0,HM_Flatx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-01-31 03:01:00,-162.0,-266.0,HM_Flatx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-02-06 00:01:00,587.0,-96.0,HM_MAHalfx1+HM_Targetx1,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-03-20 19:01:00,22.0,151.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_Stopx1
+現在的停損線｜盤中碰到就出,2026-03-31 16:01:00,472.0,-350.0,HM_MAHalfx1+HM_Targetx1,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-06-06 01:01:00,-218.0,-160.0,HM_CloseStopx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-06-26 11:46:00,-488.0,-450.0,HM_Flatx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-07-24 23:01:00,59.0,41.0,HM_MAHalfx1+HM_LowBreakx1,HM_MAHalfx1+HM_Stopx1
+現在的停損線｜盤中碰到就出,2026-07-28 17:01:00,-450.0,-418.0,HM_CloseStopx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-07-30 11:46:00,-554.0,-210.0,HM_CloseStopx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-10-15 17:01:00,-292.0,-88.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_Stopx1
+現在的停損線｜盤中碰到就出,2026-10-30 09:46:00,-298.0,-234.0,HM_CloseStopx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-11-03 02:01:00,-416.0,-124.0,HM_CloseStopx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-11-16 21:01:00,440.0,-100.0,HM_MAHalfx1+HM_Targetx1,HM_MAHalfx1+HM_Stopx1
+現在的停損線｜盤中碰到就出,2026-11-19 11:46:00,-1092.0,-984.0,HM_Flatx2,HM_Stopx2
+現在的停損線｜盤中碰到就出,2026-11-20 21:01:00,857.0,-128.0,HM_MAHalfx1+HM_Targetx1,HM_Stopx2
+槌子最低點｜1 分 K 收盤破就出,2025-05-29 23:01:00,-260.0,-276.0,HM_CloseStopx2,HM_TFStopx2
+槌子最低點｜1 分 K 收盤破就出,2026-03-20 19:01:00,22.0,18.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_TFStopx1
+槌子最低點｜1 分 K 收盤破就出,2026-06-06 01:01:00,-218.0,-478.0,HM_CloseStopx2,HM_TFStopx2
+槌子最低點｜1 分 K 收盤破就出,2026-07-28 17:01:00,-450.0,-514.0,HM_CloseStopx2,HM_LowBreakx2
+槌子最低點｜1 分 K 收盤破就出,2026-07-30 11:46:00,-554.0,-622.0,HM_CloseStopx2,HM_TFStopx2
+槌子最低點｜1 分 K 收盤破就出,2026-10-15 17:01:00,-292.0,-296.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_TFStopx1
+槌子最低點｜1 分 K 收盤破就出,2026-10-30 09:46:00,-298.0,326.0,HM_CloseStopx2,HM_MAHalfx1+HM_Flatx1
+槌子最低點｜1 分 K 收盤破就出,2026-11-03 02:01:00,-416.0,-396.0,HM_CloseStopx2,HM_TFStopx2
+槌子最低點｜1 分 K 收盤破就出,2026-11-20 21:01:00,857.0,-480.0,HM_MAHalfx1+HM_Targetx1,HM_TFStopx2
+槌子最低點｜盤中碰到就出,2025-05-29 23:01:00,-260.0,-232.0,HM_CloseStopx2,HM_Stopx2
+槌子最低點｜盤中碰到就出,2026-03-20 19:01:00,22.0,46.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_Stopx1
+槌子最低點｜盤中碰到就出,2026-06-06 01:01:00,-218.0,-444.0,HM_CloseStopx2,HM_Stopx2
+槌子最低點｜盤中碰到就出,2026-07-28 17:01:00,-450.0,-514.0,HM_CloseStopx2,HM_LowBreakx2
+槌子最低點｜盤中碰到就出,2026-07-30 11:46:00,-554.0,-596.0,HM_CloseStopx2,HM_Stopx2
+槌子最低點｜盤中碰到就出,2026-10-15 17:01:00,-292.0,-237.0,HM_MAHalfx1+HM_CloseStopx1,HM_MAHalfx1+HM_Stopx1
+槌子最低點｜盤中碰到就出,2026-10-30 09:46:00,-298.0,326.0,HM_CloseStopx2,HM_MAHalfx1+HM_Flatx1
+槌子最低點｜盤中碰到就出,2026-11-03 02:01:00,-416.0,-332.0,HM_CloseStopx2,HM_Stopx2
+槌子最低點｜盤中碰到就出,2026-11-20 21:01:00,857.0,-372.0,HM_MAHalfx1+HM_Targetx1,HM_Stopx2

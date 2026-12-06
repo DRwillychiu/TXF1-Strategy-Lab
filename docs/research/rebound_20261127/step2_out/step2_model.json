@@ -1,0 +1,199 @@
+{
+  "model_a_index_37854": [
+    {
+      "contract": "TX（大台）",
+      "index": 37854.0,
+      "cushion_c": 1.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 1.95,
+      "drop_to_margin_call_pts": 740,
+      "drop_to_forced_liq_pct": 6.3,
+      "drop_to_forced_liq_pts": 2385
+    },
+    {
+      "contract": "TX（大台）",
+      "index": 37854.0,
+      "cushion_c": 1.25,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 4.06,
+      "drop_to_margin_call_pts": 1535,
+      "drop_to_forced_liq_pct": 8.4,
+      "drop_to_forced_liq_pts": 3180
+    },
+    {
+      "contract": "TX（大台）",
+      "index": 37854.0,
+      "cushion_c": 1.5,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 6.16,
+      "drop_to_margin_call_pts": 2330,
+      "drop_to_forced_liq_pct": 10.5,
+      "drop_to_forced_liq_pts": 3975
+    },
+    {
+      "contract": "TX（大台）",
+      "index": 37854.0,
+      "cushion_c": 2.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 10.36,
+      "drop_to_margin_call_pts": 3920,
+      "drop_to_forced_liq_pct": 14.7,
+      "drop_to_forced_liq_pts": 5565
+    },
+    {
+      "contract": "TX（大台）",
+      "index": 37854.0,
+      "cushion_c": 3.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 18.76,
+      "drop_to_margin_call_pts": 7100,
+      "drop_to_forced_liq_pct": 23.1,
+      "drop_to_forced_liq_pts": 8745
+    },
+    {
+      "contract": "MTX（小台）",
+      "index": 37854.0,
+      "cushion_c": 1.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 1.95,
+      "drop_to_margin_call_pts": 740,
+      "drop_to_forced_liq_pct": 6.3,
+      "drop_to_forced_liq_pts": 2385
+    },
+    {
+      "contract": "MTX（小台）",
+      "index": 37854.0,
+      "cushion_c": 1.25,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 4.06,
+      "drop_to_margin_call_pts": 1535,
+      "drop_to_forced_liq_pct": 8.4,
+      "drop_to_forced_liq_pts": 3180
+    },
+    {
+      "contract": "MTX（小台）",
+      "index": 37854.0,
+      "cushion_c": 1.5,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 6.16,
+      "drop_to_margin_call_pts": 2330,
+      "drop_to_forced_liq_pct": 10.5,
+      "drop_to_forced_liq_pts": 3975
+    },
+    {
+      "contract": "MTX（小台）",
+      "index": 37854.0,
+      "cushion_c": 2.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 10.36,
+      "drop_to_margin_call_pts": 3920,
+      "drop_to_forced_liq_pct": 14.7,
+      "drop_to_forced_liq_pts": 5565
+    },
+    {
+      "contract": "MTX（小台）",
+      "index": 37854.0,
+      "cushion_c": 3.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 18.76,
+      "drop_to_margin_call_pts": 7100,
+      "drop_to_forced_liq_pct": 23.1,
+      "drop_to_forced_liq_pts": 8745
+    },
+    {
+      "contract": "TMF（微台）",
+      "index": 37854.0,
+      "cushion_c": 1.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 1.95,
+      "drop_to_margin_call_pts": 740,
+      "drop_to_forced_liq_pct": 6.3,
+      "drop_to_forced_liq_pts": 2385
+    },
+    {
+      "contract": "TMF（微台）",
+      "index": 37854.0,
+      "cushion_c": 1.25,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 4.06,
+      "drop_to_margin_call_pts": 1535,
+      "drop_to_forced_liq_pct": 8.4,
+      "drop_to_forced_liq_pts": 3180
+    },
+    {
+      "contract": "TMF（微台）",
+      "index": 37854.0,
+      "cushion_c": 1.5,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 6.16,
+      "drop_to_margin_call_pts": 2330,
+      "drop_to_forced_liq_pct": 10.5,
+      "drop_to_forced_liq_pts": 3975
+    },
+    {
+      "contract": "TMF（微台）",
+      "index": 37854.0,
+      "cushion_c": 2.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 10.36,
+      "drop_to_margin_call_pts": 3920,
+      "drop_to_forced_liq_pct": 14.7,
+      "drop_to_forced_liq_pts": 5565
+    },
+    {
+      "contract": "TMF（微台）",
+      "index": 37854.0,
+      "cushion_c": 3.0,
+      "initial_margin_pct_of_value": 8.4,
+      "drop_to_margin_call_pct": 18.76,
+      "drop_to_margin_call_pts": 7100,
+      "drop_to_forced_liq_pct": 23.1,
+      "drop_to_forced_liq_pts": 8745
+    }
+  ],
+  "model_b_index_37854": [
+    {
+      "combined_aum_e8_ntd": 50,
+      "sell_ntd_per_1pct_drop": 100000000,
+      "txf_contracts_per_1pct_drop": 13
+    },
+    {
+      "combined_aum_e8_ntd": 200,
+      "sell_ntd_per_1pct_drop": 400000000,
+      "txf_contracts_per_1pct_drop": 53
+    },
+    {
+      "combined_aum_e8_ntd": 500,
+      "sell_ntd_per_1pct_drop": 1000000000,
+      "txf_contracts_per_1pct_drop": 132
+    },
+    {
+      "combined_aum_e8_ntd": 1000,
+      "sell_ntd_per_1pct_drop": 2000000000,
+      "txf_contracts_per_1pct_drop": 264
+    },
+    {
+      "combined_aum_e8_ntd": 1730,
+      "sell_ntd_per_1pct_drop": 3460000000,
+      "txf_contracts_per_1pct_drop": 457
+    }
+  ],
+  "breakeven": [
+    {
+      "theta_recovery_share": 0.25,
+      "min_overshoot_pts_to_cover_10pt_cost": 40.0
+    },
+    {
+      "theta_recovery_share": 0.5,
+      "min_overshoot_pts_to_cover_10pt_cost": 20.0
+    },
+    {
+      "theta_recovery_share": 0.75,
+      "min_overshoot_pts_to_cover_10pt_cost": 13.3
+    },
+    {
+      "theta_recovery_share": 1.0,
+      "min_overshoot_pts_to_cover_10pt_cost": 10.0
+    }
+  ]
+}

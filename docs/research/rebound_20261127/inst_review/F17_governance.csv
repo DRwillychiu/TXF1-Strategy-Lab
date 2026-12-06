@@ -1,0 +1,13 @@
+﻿項目,預期,實際,結果
+雜湊 Hammer_Long_v0.0.11_frozen.txt,7352f15228c9e1a3,7352f15228c9e1a3,相符
+雜湊 hammer_v011_ref.py,8a13da44c1924af1,8a13da44c1924af1,相符
+雜湊 Hammer_Long_v0.0.11.txt,c4a2356c12be9b5d,c4a2356c12be9b5d,相符
+雜湊 20261203_2153_v0.0.11_frozen_72組.xls,c659d0526cf6f9fb,c659d0526cf6f9fb,相符
+前瞻程式常數＝凍結文件（10／20／2027-06-30）,一致,True,相符
+"前瞻程式常數＝凍結文件（−1,092／1,638／2,322）",一致,True,相符
+MC 報表參數字串＝凍結檔 Inputs 預設值（逐一）,45 個,45 個,相符
+MC 與 Python 逐組（72 組點數與進場價）,全同,72 組相同,相符
+前瞻最新一次重跑的逐筆＝凍結時逐筆,全同,78 列,相符
+FORWARD_RUNS.csv 存在、以附加模式寫（open 'a'）,是,1 列；附加模式=True,相符
+FORWARD_LEDGER.csv／STATUS.md 每次整份重寫（不是只增不改）,—,to_csv／write_text 覆寫,注意
+前瞻程式本身沒有被雜湊保護,—,HASHES 只含凍結 MC 檔與 ref,注意

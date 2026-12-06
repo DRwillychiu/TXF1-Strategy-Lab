@@ -1,4 +1,6 @@
-> **2026-11-21 已換版：live_simulation 現行是 v0.1.0**（＝ v1.9.7 SLcap ＋ `BWPctile` 55；`Regime_FastMA`／`SlowMA` 60／160）。本檔以下是 2026-07-06 v1.9.6 上架時的紀錄，已被取代。決定 `docs/decisions/S3S_v010_20261121.md`；換版步驟 `docs/ops/S3S_rerun_20261120/S3S_v010_switch_runbook_20261121.md`；舊版 `strategies/research/archive/live_sim_until_20261121/`。
+> **2026-12-04 換版：live_simulation 現行是 v0.2.1**（＝ v0.1.0 定案精簡版 ＋ 2027 行事曆，交易和 v0.1.0 逐筆相同；input 33 個；Data3 240 分 K）。決定 `docs/decisions/S3S_v021_20261204.md`；換版步驟 `docs/ops/S3S_rerun_20261120/S3S_v021_switch_runbook_20261204.md`；舊版 `strategies/research/archive/live_sim_until_20261204/S3_S_VolSqueezeShort/`。
+>
+> **2026-11-21 已換版：live_simulation 換成 v0.1.0（12/4 已被 v0.2.1 取代）**（＝ v1.9.7 SLcap ＋ `BWPctile` 55；`Regime_FastMA`／`SlowMA` 60／160）。本檔以下是 2026-07-06 v1.9.6 上架時的紀錄，已被取代。決定 `docs/decisions/S3S_v010_20261121.md`；換版步驟 `docs/ops/S3S_rerun_20261120/S3S_v010_switch_runbook_20261121.md`；舊版 `strategies/research/archive/live_sim_until_20261121/`。
 
 # S3_S VolSqueezeShort — DEPLOYMENT (v1.9.6-OPT-PROD)
 

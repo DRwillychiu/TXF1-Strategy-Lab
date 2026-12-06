@@ -1,0 +1,113 @@
+{ Hammer60 Normalized - MultiCharts PowerLanguage Signal
+  Apply to a 60-minute TX chart. Enable one-minute Bar Magnifier.
+  Use two contracts, no pyramiding, and MaxBarsBack at least 30.
+  Configure commissions and slippage in Strategy Properties.
+  Native chart bar alignment and broker-emulator fills may differ from Python.
+}
+Inputs:
+    UseWalkForwardFilter(true),
+    UseShallowWickException(true),
+    ForceSessionClose(false);
+
+Variables:
+    J(0), K(0), SwapVal(0), MedVol(0), RangeScale(0),
+    WickSize(0), BodySize(0), BodyLow(0), CandidateStop(0),
+    CandidateTarget(0), TrendUp(false), DownWave(false),
+    LastDownWave(false), WaveUsed(false), PassFilter(false),
+    WickNorm(0), DropNorm(0), RiskNorm(0), CalendarYear(0),
+    TradeStop(0), TradeTarget(0), StopMoved(false),
+    EntryBarNo(0), WasLong(false), BarsHeld(0), CloseStop(false),
+    MeanShort(0), TrendNow(0), TrendOld(0);
+Arrays: VolWindow[14](0);
+
+RangeScale = Average(High[1] - Low[1], 14);
+TrendNow = Average(Close[1], 20);
+TrendOld = Average(Close[6], 20);
+MeanShort = Average(Close, 5);
+TrendUp = TrendNow > TrendOld;
+DownWave = Close[1] < Close[5];
+CalendarYear = IntPortion(Date / 10000) + 1900;
+
+if not DownWave or not LastDownWave then
+    WaveUsed = false;
+
+if ForceSessionClose then
+    SetExitOnClose;
+
+if MarketPosition = 1 then begin
+    if not WasLong then
+        EntryBarNo = CurrentBar;
+    BarsHeld = CurrentBar - EntryBarNo + 1;
+    CloseStop = Close <= TradeStop or
+        (BarsHeld >= 2 and Close <= Low[1]);
+    if CloseStop then begin
+        Sell ("H60CloseStop") next bar at Market;
+    end else begin
+        if BarsHeld = 2 and Low <= TradeStop and Close > TradeStop then begin
+            TradeStop = Low;
+            StopMoved = true;
+        end;
+        if CurrentContracts = 2 and Close > MeanShort then
+            Sell ("H60Half") 1 contract next bar at Market;
+        if StopMoved then
+            Sell ("H60MoveStop") next bar at TradeStop stop;
+        if CurrentContracts = 1 then
+            Sell ("H60Origin") 1 contract next bar at (TradeTarget + MinMove / PriceScale) limit;
+    end;
+end else if not WaveUsed and DownWave and not TrendUp and Close < Open and RangeScale > 0 then begin
+    BodyLow = Close;
+    WickSize = BodyLow - Low;
+    BodySize = Open - Close;
+    CandidateStop = IntPortion(BodyLow - WickSize / 3);
+    CandidateTarget = Highest(High[1], 5);
+    if WickSize >= 2 * BodySize and CandidateTarget > Close then begin
+        for J = 1 to 14 begin
+            VolWindow[J] = Volume[J];
+        end;
+        for J = 2 to 14 begin
+            K = J;
+            while K > 1 begin
+                if VolWindow[K] < VolWindow[K - 1] then begin
+                    SwapVal = VolWindow[K];
+                    VolWindow[K] = VolWindow[K - 1];
+                    VolWindow[K - 1] = SwapVal;
+                    K = K - 1;
+                end else
+                    K = 1;
+            end;
+        end;
+        MedVol = (VolWindow[7] + VolWindow[8]) / 2;
+        WickNorm = WickSize / RangeScale;
+        DropNorm = (Close[5] - Close[1]) / RangeScale;
+        RiskNorm = (Close - CandidateStop) / RangeScale;
+        PassFilter = true;
+        if UseWalkForwardFilter then begin
+            if CalendarYear = 2012 and WickNorm <= 0.5115233277121979 then PassFilter = false;
+            if CalendarYear = 2013 and RiskNorm <= 0.17313097245643622 then PassFilter = false;
+            if CalendarYear = 2014 and WickNorm <= 0.4918918918918919 then PassFilter = false;
+            if CalendarYear = 2015 and WickNorm <= 0.4621621621621622 then PassFilter = false;
+            if CalendarYear = 2020 and RiskNorm >= 0.3356164383561644 then PassFilter = false;
+            if CalendarYear = 2021 and DropNorm <= 1.119064465408805 then PassFilter = false;
+            if CalendarYear = 2022 and DropNorm <= 1.167849099099099 then PassFilter = false;
+            if CalendarYear = 2023 and WickNorm >= 0.9685534591194969 then PassFilter = false;
+            if CalendarYear = 2024 and WickNorm >= 0.9591098368489317 then PassFilter = false;
+            if CalendarYear = 2025 and DropNorm <= 1.1745281867233088 then PassFilter = false;
+            if CalendarYear = 2026 and DropNorm <= 1.1218364197530866 then PassFilter = false;
+            if UseShallowWickException and CalendarYear = 2026 and not PassFilter
+                and WickNorm >= 0.9057445621862799 and DropNorm <= 0.7310704960835509 then
+                PassFilter = true;
+            if CalendarYear > 2026 then PassFilter = false;
+        end;
+        if MedVol > 0 and Volume >= 1.5 * MedVol and PassFilter then begin
+            TradeStop = CandidateStop;
+            TradeTarget = CandidateTarget;
+            StopMoved = false;
+            WaveUsed = true;
+            Buy ("H60Entry") 2 contracts next bar at Market;
+        end;
+    end;
+end;
+
+WasLong = MarketPosition = 1;
+LastDownWave = DownWave;
+

@@ -3,7 +3,7 @@ Usage:
   靜態： python -I -X utf8 scripts/research/s3s_rerun_20261120/s3s_v020_check.py <v0.2.0.pla> <v0.1.0.pla> <v0.1.0 MC 報表.xls>
   MC 逐筆（第 3 條）：再加 <v0.2.0 MC 報表.xls>
 檢查：ASCII、CRLF；v0.2.0 留下的 input 預設值 ＝ v0.1.0 報表同名參數；刪掉的 input 在報表裡等於寫死的值；
-委託名稱只少 SX_VS_SL_Confirmed；載入名不變；（有第 4 個參數時）兩份報表逐筆相同。
+委託名稱只少 SX_VS_SL_Confirmed；載入名不變；（有第 4 個參數時）兩份報表在 v0.1.0 報表期間逐筆相同，之後的交易另列。
 """
 import re, sys
 from pathlib import Path
@@ -61,9 +61,18 @@ chk("委託名稱只少 SX_VS_SL_Confirmed", lab(O) - lab(N) == {"SX_VS_SL_Confi
 chk("載入名不變 STRATEGY_GEN_S3_VolSqueezeShort", "MC Load Name: STRATEGY_GEN_S3_VolSqueezeShort" in N)
 if len(sys.argv) > 4:
     A, B = trades(load(rep)), trades(load(sys.argv[4]))
+    # v0.2.0 報表可能跑到更新的日期：只比 v0.1.0 報表涵蓋的期間（最後一筆出場為止），之後的交易另外列出
+    cut = max(t["exit_dt"] for t in A)
+    Bc = [t for t in B if t["entry_dt"] <= cut]
+    extra = [t for t in B if t["entry_dt"] > cut]
     key = lambda t: {k: v for k, v in t.items() if k != "no"}
-    diff = [i + 1 for i, (x, y) in enumerate(zip(A, B)) if key(x) != key(y)]
-    chk(f"MC 逐筆相同：v0.1.0 {len(A)} 筆 vs v0.2.0 {len(B)} 筆", len(A) == len(B) and not diff)
+    diff = [i + 1 for i, (x, y) in enumerate(zip(A, Bc)) if key(x) != key(y)]
+    na, nb = sum(float(t["net_ntd"]) for t in A), sum(float(t["net_ntd"]) for t in Bc)
+    print(f"v0.1.0：{len(A)} 筆、淨利 {na:,.0f}；v0.2.0（到 {cut}）：{len(Bc)} 筆、淨利 {nb:,.0f}")
+    chk(f"MC 逐筆相同（進出時間、價格、委託名稱、口數、損益）", len(A) == len(Bc) and not diff)
     if diff: print("  不同的筆：", diff[:20])
+    if extra:
+        print(f"  {cut} 之後 v0.2.0 另有 {len(extra)} 筆（v0.1.0 報表沒有這段，不列入比對）：")
+        for t in extra: print("   ", t["entry_dt"], t["entry_px"], t["exit_dt"], t["exit_label"], t["exit_px"], t["net_ntd"])
 print("全部通過" if ok else "有失敗")
 sys.exit(0 if ok else 1)

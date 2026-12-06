@@ -1,0 +1,138 @@
+{
+  "tax_rate": 2e-05,
+  "slippage_ticks_per_side": 5,
+  "table": [
+    {
+      "index_level": 20000.0,
+      "product": "台指期（大台）",
+      "point_value_ntd": 200.0,
+      "fee_per_side_ntd": 32.0,
+      "tax_per_side_ntd": 80.0,
+      "fee_tax_round_trip_ntd": 224.0,
+      "fee_tax_round_trip_pts": 1.12,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 11.12
+    },
+    {
+      "index_level": 20000.0,
+      "product": "小型台指",
+      "point_value_ntd": 50.0,
+      "fee_per_side_ntd": 15.0,
+      "tax_per_side_ntd": 20.0,
+      "fee_tax_round_trip_ntd": 70.0,
+      "fee_tax_round_trip_pts": 1.4,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 11.4
+    },
+    {
+      "index_level": 20000.0,
+      "product": "微型台指",
+      "point_value_ntd": 10.0,
+      "fee_per_side_ntd": 12.0,
+      "tax_per_side_ntd": 4.0,
+      "fee_tax_round_trip_ntd": 32.0,
+      "fee_tax_round_trip_pts": 3.2,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 13.2
+    },
+    {
+      "index_level": 30000.0,
+      "product": "台指期（大台）",
+      "point_value_ntd": 200.0,
+      "fee_per_side_ntd": 32.0,
+      "tax_per_side_ntd": 120.0,
+      "fee_tax_round_trip_ntd": 304.0,
+      "fee_tax_round_trip_pts": 1.52,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 11.52
+    },
+    {
+      "index_level": 30000.0,
+      "product": "小型台指",
+      "point_value_ntd": 50.0,
+      "fee_per_side_ntd": 15.0,
+      "tax_per_side_ntd": 30.0,
+      "fee_tax_round_trip_ntd": 90.0,
+      "fee_tax_round_trip_pts": 1.8,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 11.8
+    },
+    {
+      "index_level": 30000.0,
+      "product": "微型台指",
+      "point_value_ntd": 10.0,
+      "fee_per_side_ntd": 12.0,
+      "tax_per_side_ntd": 6.0,
+      "fee_tax_round_trip_ntd": 36.0,
+      "fee_tax_round_trip_pts": 3.6,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 13.6
+    },
+    {
+      "index_level": 37854.0,
+      "product": "台指期（大台）",
+      "point_value_ntd": 200.0,
+      "fee_per_side_ntd": 32.0,
+      "tax_per_side_ntd": 151.42,
+      "fee_tax_round_trip_ntd": 366.83,
+      "fee_tax_round_trip_pts": 1.834,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 11.834
+    },
+    {
+      "index_level": 37854.0,
+      "product": "小型台指",
+      "point_value_ntd": 50.0,
+      "fee_per_side_ntd": 15.0,
+      "tax_per_side_ntd": 37.85,
+      "fee_tax_round_trip_ntd": 105.71,
+      "fee_tax_round_trip_pts": 2.114,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 12.114
+    },
+    {
+      "index_level": 37854.0,
+      "product": "微型台指",
+      "point_value_ntd": 10.0,
+      "fee_per_side_ntd": 12.0,
+      "tax_per_side_ntd": 7.57,
+      "fee_tax_round_trip_ntd": 39.14,
+      "fee_tax_round_trip_pts": 3.914,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 13.914
+    },
+    {
+      "index_level": 45000.0,
+      "product": "台指期（大台）",
+      "point_value_ntd": 200.0,
+      "fee_per_side_ntd": 32.0,
+      "tax_per_side_ntd": 180.0,
+      "fee_tax_round_trip_ntd": 424.0,
+      "fee_tax_round_trip_pts": 2.12,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 12.12
+    },
+    {
+      "index_level": 45000.0,
+      "product": "小型台指",
+      "point_value_ntd": 50.0,
+      "fee_per_side_ntd": 15.0,
+      "tax_per_side_ntd": 45.0,
+      "fee_tax_round_trip_ntd": 120.0,
+      "fee_tax_round_trip_pts": 2.4,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 12.4
+    },
+    {
+      "index_level": 45000.0,
+      "product": "微型台指",
+      "point_value_ntd": 10.0,
+      "fee_per_side_ntd": 12.0,
+      "tax_per_side_ntd": 9.0,
+      "fee_tax_round_trip_ntd": 42.0,
+      "fee_tax_round_trip_pts": 4.2,
+      "slippage_round_trip_pts": 10,
+      "total_round_trip_pts": 14.2
+    }
+  ]
+}

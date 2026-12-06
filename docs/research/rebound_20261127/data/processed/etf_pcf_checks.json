@@ -1,0 +1,60 @@
+{
+  "rows": 795,
+  "duplicates_dropped": 0,
+  "gold": [
+    {
+      "ticker": "00632R",
+      "tran_date": "20260709",
+      "field": "fund_size_ntd",
+      "value": 24217147873,
+      "got": 24217147873,
+      "match": true
+    },
+    {
+      "ticker": "00632R",
+      "tran_date": "20260709",
+      "field": "tx_qty",
+      "value": -2650,
+      "got": -2650.0,
+      "match": true
+    },
+    {
+      "ticker": "00632R",
+      "tran_date": "20260717",
+      "field": "tx_qty",
+      "value": -2920,
+      "got": -2920.0,
+      "match": true
+    },
+    {
+      "ticker": "00632R",
+      "tran_date": "20260717",
+      "field": "fund_size_ntd",
+      "value": 25267325354,
+      "got": 25267325354,
+      "match": true
+    }
+  ],
+  "summary": {
+    "00631L": {
+      "n_days": 399,
+      "first": "20180102",
+      "last": "20261126",
+      "fund_size_first": 908939127,
+      "fund_size_last": 287654325973,
+      "tx_qty_first": 478.0,
+      "tx_qty_last": 59190.0,
+      "empty_queries": 35
+    },
+    "00632R": {
+      "n_days": 396,
+      "first": "20180102",
+      "last": "20261126",
+      "fund_size_first": 73151544123,
+      "fund_size_last": 24543811935,
+      "tx_qty_first": -32546.0,
+      "tx_qty_last": -3110.0,
+      "empty_queries": 38
+    }
+  }
+}

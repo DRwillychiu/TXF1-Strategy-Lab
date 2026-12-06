@@ -1,0 +1,58 @@
+{
+ "B6": {
+  "csv_rows": 1181,
+  "trade_files": 1189,
+  "unique_trade_lists": 1058,
+  "empty_lists": 0,
+  "hammer60_training_rows": 4198,
+  "team_counts": {
+   "V010_OPT": 1096,
+   "V011_CRITERIA": 1114,
+   "V011_main_line74": 1128,
+   "V011_summary": 1140
+  },
+  "final_in_universe": true
+ },
+ "B7_universe": {
+  "n_settings": 1058,
+  "spearman_2526_vs_2024_pts": 0.016021519016180843,
+  "spearman_2526_vs_2024_pct": -0.1845602070477113,
+  "final_pct_rank_2526": 0.9900756143667296,
+  "final_pct_rank_2024": 0.9792060491493384,
+  "final_pts2024": 300.0,
+  "top10_by_2526_median_rank_2024": 0.9175330812854442,
+  "top50_by_2526_median_rank_2024": 0.8253780718336483,
+  "share_settings_2024_positive": 0.09262759924385633,
+  "share_top50_2024_positive": 0.4,
+  "last_trade_min": "2024-07-30 00:01:00",
+  "last_trade_p10": "2026-11-06 09:46:00"
+ },
+ "B6_dsr_vcross": 0.008115532256295665,
+ "B6_dsr_n_counted": 1058,
+ "B8_pbo": {
+  "名目 %": {
+   "pbo": 0.7212898212898213,
+   "n_combos": 12870,
+   "lambda_median": -1.1329013621467419,
+   "p_oos_sel_negative": 0.743978243978244,
+   "oos_sel_median": -2.437527623418625,
+   "oos_all_median": -0.29046026297175775,
+   "distinct_is_winners": 104
+  },
+  "點": {
+   "pbo": 0.5803418803418804,
+   "n_combos": 12870,
+   "lambda_median": -0.27172575042102265,
+   "p_oos_sel_negative": 0.5484848484848485,
+   "oos_sel_median": -208.0,
+   "oos_all_median": 588.0,
+   "distinct_is_winners": 81
+  },
+  "n_settings": 1058,
+  "months": 82,
+  "S": 16,
+  "final_total_pct": 7.605180985535121,
+  "final_rank_total_pct": 0.997164461247637
+ },
+ "runtime_sec": 6.100552797317505
+}

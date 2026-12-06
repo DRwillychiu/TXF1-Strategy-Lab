@@ -1,3 +1,5 @@
+> **2026-12-04：模擬盤現行 v0.2.1**，見 `S3_S_VolSqueezeShort_DEPLOYMENT.md` 頂端與 `docs/decisions/S3S_v021_20261204.md`。本檔是 v1.7.3 時期的策略定義，參數與 Data3 說明已被取代（Data3 實際是 240 分 K、均線 60／160 根）。
+
 # S3_S VolSqueezeShort — Strategy Definition (v1.7.3-PROD)
 
 **Promote 日**：2026-06-28

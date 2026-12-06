@@ -1,0 +1,26 @@
+{
+ "IS": {
+  "all_days_n": 1381,
+  "all_days_mean_net": -6.9,
+  "all_days_t": -5.11,
+  "rule_n": 20,
+  "rule_mean_net": -0.4,
+  "rule_minus_all": 6.5,
+  "random_same_n_p_ge": 0.281,
+  "down_days_n": 616,
+  "down_days_mean_net": -11.4,
+  "down_days_t": -4.81
+ },
+ "OOS": {
+  "all_days_n": 666,
+  "all_days_mean_net": 7.0,
+  "all_days_t": 0.82,
+  "rule_n": 157,
+  "rule_mean_net": 20.9,
+  "rule_minus_all": 13.9,
+  "random_same_n_p_ge": 0.198,
+  "down_days_n": 294,
+  "down_days_mean_net": -1.8,
+  "down_days_t": -0.11
+ }
+}

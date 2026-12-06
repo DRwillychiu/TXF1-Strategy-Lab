@@ -16,7 +16,8 @@ from txfcore.strategies.l3_consollong_v110 import CONFIG, DEFAULT_PARAMS, L3Cons
 
 def test_config_equals_live_pla_and_mc_settings():
     from txfcore.config.loader import check_against_pla, pla_inputs
-    assert CONFIG["pla"] == "strategies/live/L3_ConsolidationLong/L3_ConsolidationLong.pla"
+    # 2026-12-03 起上架是 V1.2.0（＋CL_ArmRev）；Python 移植仍是 V1.1.0，參數檔改指研究版原檔
+    assert CONFIG["pla"] == "strategies/research/L3_ConsolidationLong/L3_v1.1.0/L3_ConsolidationLong_v1.1.0.pla"
     assert check_against_pla(CONFIG) == [] and len(DEFAULT_PARAMS) == 23
     assert mc_param_vector("L3_v110") == [float(v) for v in pla_inputs(CONFIG["pla"]).values()]
 

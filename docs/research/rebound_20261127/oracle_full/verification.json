@@ -1,0 +1,25 @@
+{
+  "checks": {
+    "all_raw_rows_accounted": true,
+    "all_27_years": true,
+    "all_plan_years_including_zero": true,
+    "zero_rows_have_zero_totals": true,
+    "net_fee_tax_identity": true,
+    "ntd_points_identity": true,
+    "two_contract_exits": true,
+    "tail_direction_recorded": true,
+    "support_raw_open_guard": true,
+    "support_all_days_ledger": true,
+    "code_txt_match": true
+  },
+  "passed": 11,
+  "total": 11,
+  "code_sha256": {
+    "oracle_full": "e45f7a303f4613a3d1491c9baeb86ccce15a6036dc7033aa2e09814ea8afaefa",
+    "oracle_summary": "9de2044792f8f582d8db6fc81a6d7b86e3e28a129d28a23253a12f6438b2e4d4",
+    "oracle_sensitivity": "0746a70b2c84a1f8f926fe5cef495e6c329b87267876560b3fa262c84a5027bd",
+    "oracle_report": "2e644fd0923a4f4b973b9ade793fdeca46e80923b278c5db7c8e3fbbb6c71c61",
+    "support_replication": "8cf2f2b28e70bacd95fcea4e377baeaa5f0d4b79ed89e54128b594930bcf39d0"
+  },
+  "raw_sha256": "050a904e7de918f6c016f22f544019cc08b1e4253b97cd9844bb536349165d9d"
+}

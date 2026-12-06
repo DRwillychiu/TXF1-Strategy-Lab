@@ -1,0 +1,15 @@
+{
+ "weekday_share_within_10d_after_5pct_low": 0.18682737839001293,
+ "0.03": {
+  "n": 199,
+  "vol_pre4h_median": 1.421483605922941,
+  "vol_post4h_median": 1.3548155444508736,
+  "share_post_gt_pre": 0.4723618090452261
+ },
+ "0.05": {
+  "n": 67,
+  "vol_pre4h_median": 1.524062791676457,
+  "vol_post4h_median": 1.4368965257253816,
+  "share_post_gt_pre": 0.4925373134328358
+ }
+}

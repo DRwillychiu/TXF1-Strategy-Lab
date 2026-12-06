@@ -48,3 +48,10 @@ reports/
 
 # rebuildable quote cache (txfcore/quotes/fast.py)
 .cache/
+
+# 2026-12-06 Willy: 11/30 rebound handoff leftovers stay on the laptop only (433 MB,
+# duplicates of docs/research/rebound_20261127; 3 files over 50 MB). Not uploaded to GitHub.
+/handoff_6be90b40ccf54e9eb0b5b3b4938a1757/
+/research_2026-11-30/
+/tx-strategy-research_2026-11-30.zip
+/START_HERE_REBOUND.md

@@ -1,5 +1,5 @@
 { ==========================================================================
-  L3 CONSOLIDATION LONG (Adaptive Farmer)  -  V1.1.0  (2026-11-19; logic = v18.4)
+  L3 CONSOLIDATION LONG (Adaptive Farmer)  -  V1.2.0  (2026-12-03; logic = v18.4 + ArmRev)
   MC Load Name : STRATEGY_WILLY_LONG_C  (live name)
                  Test under an alias; compile the live name only when the
                  chart and the broker are both flat.
@@ -7,6 +7,12 @@
   V1.1.0       : 2027 holiday rows Holiday_Tail[64]-[74] (TAIFEX 116-yr
                  calendar, letter 1150003597) + Registry_Valid_Until 1271231.
                  Chart inputs after the switch: Registry_Valid_Until = 1271231.
+  V1.2.0       : = V1.1.0 + armed reversal exit (Willy 2026-12-03). Once the
+                 highest high since entry reaches ArmRev_Pct % of the frozen
+                 target distance, a 3-bar reversal on 15M exits all at the
+                 next bar open (CL_ArmRev). ArmRev_On = false -> V1.1.0.
+                 Python backtest 2017-2026 (W70): net -16% vs V1.1.0, closed
+                 MDD -566,400 vs -612,000 (docs/ops/l3_exit_20261203/).
   Known gap    : 2027-09-16 settlement (moved from Wed 9/15) is not flattened.
  LOGIC
   Box     60M bar inside the previous 16 bars' range and its own range <=
@@ -25,6 +31,11 @@
   Target  entry + (box top - entry) x 90% (limit), frozen with the stop.
   Exit    forced first: kill, registry end, holiday tail (04:15 bar),
           settlement (12:30 bar); else box end -> market; else target/stop.
+  ArmRev  armed when (highest high since entry - entry) >= ArmRev_Pct % x
+          (frozen target - entry); stays armed. While armed and the box is
+          active: bar[2] up (C > O), bar[1] down (C < O) with C[1] < O[2],
+          C[0] < O[2], all three bars closed after the entry ->
+          market exit next bar (CL_ArmRev).
   Note    Data2 and Data3 are read on [0]/[1] of their series; in the MC
           backtest Data3 [1] is the daily bar before the last completed
           one (9/29 check, 178/178 stops). Live reading unverified (F8).
@@ -54,6 +65,10 @@ inputs:
     SL_Pct(0.7),                { stop cap, % of price (engine and exit stop); 0 = off }
     SL_Max_Pts(450),            { stop cap, points (engine and exit stop); 0 = off }
 
+    { --- armed reversal exit (V1.2.0) --- }
+    ArmRev_On(true),            { false = V1.1.0 behaviour }
+    ArmRev_Pct(70),             { arm at N % of the frozen target distance }
+
     { --- daily filter (Data3) --- }
     Daily_MA_Fast(20),
     Daily_MA_Slow(60),
@@ -81,7 +96,8 @@ variables:
     v_Holiday_Block(false), v_Registry_Expired(false), Registry_Warn_ID(-1), hidx(0),
     v_Settlement_Day(false),
     v_SL_Locked(false), v_Frozen_SL(0), v_Frozen_Target(0), v_Work_SL(0), v_Work_Target(0),
-    v_Box_Active(false), v_Force_Exit(false);
+    v_Box_Active(false), v_Force_Exit(false),
+    v_Pos_High(0), v_Pos_Bars(0), v_Armed(false);
 
 arrays:
     Holiday_Tail[80](0);
@@ -214,6 +230,18 @@ v_Force_Exit = (MarketPosition = 1) and
                 (v_Holiday_Block and Time >= Holiday_Flat_Time) or
                 (v_Settlement_Day and Time >= Settlement_Flat_Time));
 
+{ ===== 4b. Position high and bar count since entry (V1.2.0) ===== }
+if MarketPosition = 1 then begin
+    if BarsSinceEntry = 0 then begin
+        v_Pos_High = High;
+        v_Pos_Bars = 1;
+        v_Armed    = false;
+    end else begin
+        v_Pos_High = MaxList(v_Pos_High, High);
+        v_Pos_Bars = v_Pos_Bars + 1;
+    end;
+end;
+
 { ===== 5. Active box: engine stop, entry, target / stop ===== }
 if v_Box_Active then begin
 
@@ -320,6 +348,18 @@ end else begin
         Sell ("CL_BreakExit") next bar at Market;
 end;
 
+{ ===== 5b. Armed reversal exit (V1.2.0) ===== }
+if ArmRev_On and MarketPosition = 1 and v_SL_Locked then begin
+    if v_Armed = false and
+       v_Pos_High - EntryPrice >= (v_Frozen_Target - EntryPrice) * ArmRev_Pct / 100 then
+        v_Armed = true;
+    if v_Armed and v_Box_Active and v_Force_Exit = false and v_Pos_Bars >= 3 then begin
+        if (Close[2] > Open[2]) and (Close[1] < Open[1]) and
+           (Close[1] < Open[2]) and (Close < Open[2]) then
+            Sell ("CL_ArmRev") next bar at Market;
+    end;
+end;
+
 { ===== 6. Forced exits: one market order, kill first ===== }
 if v_Force_Exit then begin
     if Manual_Kill_Switch then
@@ -337,4 +377,6 @@ if MarketPosition = 0 then begin
     v_SL_Locked     = false;
     v_Frozen_SL     = 0;
     v_Frozen_Target = 0;
+    v_Armed         = false;
+    v_Pos_Bars      = 0;
 end;

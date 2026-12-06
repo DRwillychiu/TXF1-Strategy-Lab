@@ -144,7 +144,13 @@ def test_file_hygiene(cand, base, live, load):
 @pytest.mark.parametrize("cand,base,live,load", [c for c in CANDIDATES if c[2]], ids=[i for i, c in zip(IDS, CANDIDATES) if c[2]])
 def test_l2_to_l5_base_is_the_live_file(cand, base, live, load):
     # 換版前：上架檔 ＝ 底版；switch_live_registry_2027.py 換完後：上架檔 ＝ 候選檔
-    assert (ROOT / live).read_bytes() in ((ROOT / base).read_bytes(), (ROOT / cand).read_bytes())
+    # 之後再換版的（見 docs/LIVE_VERSIONS.md）：上架檔 ＝ 該版研究檔
+    later = {"L3_ConsolidationLong": "strategies/research/L3_ConsolidationLong/L3_v1.2.0/L3_ConsolidationLong_v1.2.0.pla"}
+    ok = [(ROOT / base).read_bytes(), (ROOT / cand).read_bytes()]
+    name = cand.split("/")[2]
+    if name in later:
+        ok.append((ROOT / later[name]).read_bytes())
+    assert (ROOT / live).read_bytes() in ok
 
 
 @pytest.mark.parametrize("cand,base,live,load", CANDIDATES, ids=IDS)

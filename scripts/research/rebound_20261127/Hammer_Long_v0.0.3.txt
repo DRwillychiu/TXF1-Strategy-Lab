@@ -1,0 +1,328 @@
+{
+    Hammer_Long_v0.0.3   (2026-12-02, research only, not live)
+    TXF1 one-minute chart only. No Data2. IOG off. No pyramiding.
+    Bar timestamps are end times.
+
+    Changes vs v0.0.2:
+    1. Blocks follow the session clock: day session from DayStart, night
+       session from NightStart, BlockMinutes long. A missing minute no longer
+       drops the block. If the last minute of a block is missing, the block
+       is closed on the first minute of the next block (audit line H60_LATE).
+       Only a session break (gap > 60 minutes) or the session end counts as
+       a gap; a missing minute inside a session no longer forces an exit.
+    2. Hammer: body = |C-O|, lower wick = Min(O,C)-L, upper wick = H-Max(O,C).
+       Lower wick >= WickMult x body. Upper wick <= UpperMaxRatio x body.
+       CandleColor: 0 both, 1 close > open, 2 close < open (v0.0.2 = 2).
+       MaxLowerWick > 0 skips hammers whose lower wick is longer (points).
+       Stop = Min(O,C) - lower wick / 3, rounded down.
+    3. Every stop exit sells ALL contracts (no quantity on the order).
+       StopMode 0: block close <= stop -> sell all next bar at market.
+       StopMode 1: also a resting stop order for all contracts every minute.
+       The v0.0.2 minute-level EarlyHalf rule is removed.
+    4. TrendMode: 0 non-uptrend (v0.0.2), 1 uptrend, 2 both.
+    5. SessionExitMode: 0 = v0.0.2 (order on the last minute, fills at the
+       next session open), 1 = order on the minute before the last minute
+       (fills inside the session), 2 = hold across sessions.
+
+    MultiCharts chart: Format Instrument > Settings > Data Range must start
+    before the first year you want to test (e.g. 2000/01/04).
+}
+
+Inputs:
+    BlockMinutes(60),
+    CandleColor(2),
+    WickMult(2),
+    UpperMaxRatio(1),
+    MaxLowerWick(0),
+    TrendMode(0),
+    FadeDropPct(0.37632523647990723),
+    VolMult(1.5),
+    StopMode(0),
+    SessionExitMode(0),
+    ResearchEntrySlip(5),
+    DayStart(845), DayEnd(1345),
+    NightStart(1500), NightEnd(500),
+    PrintAudit(true);
+
+Variables:
+    J(0), K(0), SwapValue(0), TickSize(0),
+    MinuteKey(0), PriorKey(0), SessionId(0), SessionBreak(false),
+    MinOfDay(0), DayStartM(0), DayEndM(0), NightStartM(0), NightEndM(0),
+    Elapsed(0), SessLen(0), Slot(0), SlotEnd(0), CurKey(0),
+    SessionEnd(false), PreEnd(false),
+    BlockKey(-1), BlockCount(0), BlockLast(false),
+    BlkOpen(0), BlkHigh(0), BlkLow(0), BlkClose(0), BlkVolume(0),
+    FinOpen(0), FinHigh(0), FinLow(0), FinClose(0), FinVolume(0),
+    FinCount(0), FinLast(false), NewBlock(false), LateBlock(false),
+    HistoryCount(0), Ready(false),
+    MeanShort(0), TrendNow(0), TrendOld(0), TrendOK(false),
+    DropPct(0), MedianVolume(0), VolRatio(0),
+    BodySize(0), LowerWick(0), UpperWick(0), ColorOK(false), HammerOK(false),
+    CandidateStop(0), CandidateTarget(0),
+    DownWave(false), WasDownWave(false), WaveUsed(false), SignalOK(false),
+    WickStop(0), ActiveStop(0), TargetPrice(0), ResearchEntry(0),
+    Held60(0), WasLong(false), StopMoved(false), TailArmed(false),
+    EntryInvalid(false), ExitSession(false), ExitCode(0), HalfOut(false);
+
+Arrays:
+    HistClose[25](0),
+    HistHigh[25](0),
+    HistLow[25](0),
+    HistVolume[25](0),
+    VolWindow[14](0);
+
+TickSize = MinMove / PriceScale;
+
+{ ---------- clock ---------- }
+MinuteKey = DateToJulian(Date) * 1440
+    + IntPortion(Time / 100) * 60 + Mod(Time, 100);
+SessionBreak = PriorKey > 0 and MinuteKey - PriorKey > 60;
+if SessionBreak then
+    SessionId = SessionId + 1;
+
+MinOfDay = IntPortion(Time / 100) * 60 + Mod(Time, 100);
+DayStartM = IntPortion(DayStart / 100) * 60 + Mod(DayStart, 100);
+DayEndM = IntPortion(DayEnd / 100) * 60 + Mod(DayEnd, 100);
+NightStartM = IntPortion(NightStart / 100) * 60 + Mod(NightStart, 100);
+NightEndM = IntPortion(NightEnd / 100) * 60 + Mod(NightEnd, 100);
+
+if MinOfDay > DayStartM and MinOfDay <= DayEndM then begin
+    Elapsed = MinOfDay - DayStartM;
+    SessLen = DayEndM - DayStartM;
+end else begin
+    if MinOfDay > NightStartM then
+        Elapsed = MinOfDay - NightStartM
+    else
+        Elapsed = MinOfDay + 1440 - NightStartM;
+    SessLen = NightEndM + 1440 - NightStartM;
+end;
+
+Slot = IntPortion((Elapsed - 1) / BlockMinutes);
+SlotEnd = MinList((Slot + 1) * BlockMinutes, SessLen);
+CurKey = SessionId * 1000 + Slot;
+SessionEnd = Elapsed >= SessLen;
+PreEnd = Elapsed = SessLen - 1;
+
+{ ---------- blocks ---------- }
+NewBlock = false;
+LateBlock = false;
+
+if BlockCount > 0 and CurKey <> BlockKey then begin
+    FinOpen = BlkOpen;
+    FinHigh = BlkHigh;
+    FinLow = BlkLow;
+    FinClose = BlkClose;
+    FinVolume = BlkVolume;
+    FinCount = BlockCount;
+    FinLast = BlockLast;
+    NewBlock = true;
+    LateBlock = true;
+    BlockCount = 0;
+end;
+
+if BlockCount = 0 then begin
+    BlkOpen = Open;
+    BlkHigh = High;
+    BlkLow = Low;
+    BlkVolume = 0;
+    BlockKey = CurKey;
+end;
+
+BlkHigh = MaxList(BlkHigh, High);
+BlkLow = MinList(BlkLow, Low);
+BlkClose = Close;
+BlkVolume = BlkVolume + Volume;
+BlockCount = BlockCount + 1;
+BlockLast = SlotEnd >= SessLen;
+
+if not NewBlock and Elapsed >= SlotEnd then begin
+    FinOpen = BlkOpen;
+    FinHigh = BlkHigh;
+    FinLow = BlkLow;
+    FinClose = BlkClose;
+    FinVolume = BlkVolume;
+    FinCount = BlockCount;
+    FinLast = BlockLast;
+    NewBlock = true;
+    BlockCount = 0;
+end;
+
+if LateBlock and PrintAudit then
+    Print("H60_LATE date=", Date:7:0, " time=", Time:4:0,
+        " minutes=", FinCount:3:0);
+
+{ ---------- position bookkeeping ---------- }
+ExitSession = false;
+ExitCode = 0;
+HalfOut = false;
+
+if MarketPosition = 1 then begin
+    if not WasLong then begin
+        Held60 = 0;
+        StopMoved = false;
+        TailArmed = false;
+        ResearchEntry = Open + ResearchEntrySlip;
+        EntryInvalid = Open <= WickStop or TargetPrice <= ResearchEntry;
+        if PrintAudit then
+            Print("H60_FILL date=", Date:7:0, " time=", Time:4:0,
+                " open=", Open:8:0, " stop=", WickStop:8:0,
+                " target=", TargetPrice:8:0, " invalid=", EntryInvalid);
+    end;
+
+    if EntryInvalid then
+        ExitCode = 1;
+
+    if SessionExitMode = 0 and (SessionEnd or SessionBreak) then
+        ExitSession = true;
+    if SessionExitMode = 1 and (PreEnd or SessionEnd or SessionBreak) then
+        ExitSession = true;
+end;
+
+{ ---------- block logic ---------- }
+if NewBlock then begin
+    Ready = HistoryCount >= 25;
+    SignalOK = false;
+
+    if Ready then begin
+        MeanShort = FinClose;
+        for J = 1 to 4 begin
+            MeanShort = MeanShort + HistClose[J];
+        end;
+        MeanShort = MeanShort / 5;
+
+        DownWave = HistClose[1] < HistClose[5];
+        if not DownWave or not WasDownWave then
+            WaveUsed = false;
+
+        DropPct = 0;
+        if HistClose[5] > 0 then
+            DropPct = 100 * (HistClose[5] - HistClose[1]) / HistClose[5];
+
+        TrendNow = 0;
+        TrendOld = 0;
+        for J = 1 to 20 begin
+            TrendNow = TrendNow + HistClose[J];
+            TrendOld = TrendOld + HistClose[J + 5];
+        end;
+        TrendOK = TrendMode = 2
+            or (TrendMode = 0 and TrendNow <= TrendOld)
+            or (TrendMode = 1 and TrendNow > TrendOld);
+
+        for J = 1 to 14 begin
+            VolWindow[J] = HistVolume[J];
+        end;
+        for J = 2 to 14 begin
+            K = J;
+            while K > 1 begin
+                if VolWindow[K] < VolWindow[K - 1] then begin
+                    SwapValue = VolWindow[K];
+                    VolWindow[K] = VolWindow[K - 1];
+                    VolWindow[K - 1] = SwapValue;
+                    K = K - 1;
+                end else
+                    K = 1;
+            end;
+        end;
+        MedianVolume = (VolWindow[7] + VolWindow[8]) / 2;
+        VolRatio = 0;
+        if MedianVolume > 0 then
+            VolRatio = FinVolume / MedianVolume;
+
+        BodySize = AbsValue(FinClose - FinOpen);
+        LowerWick = MinList(FinOpen, FinClose) - FinLow;
+        UpperWick = FinHigh - MaxList(FinOpen, FinClose);
+        ColorOK = CandleColor = 0
+            or (CandleColor = 1 and FinClose > FinOpen)
+            or (CandleColor = 2 and FinClose < FinOpen);
+        HammerOK = BodySize > 0 and ColorOK
+            and LowerWick >= WickMult * BodySize
+            and UpperWick <= UpperMaxRatio * BodySize
+            and (MaxLowerWick <= 0 or LowerWick <= MaxLowerWick);
+
+        CandidateStop = IntPortion(MinList(FinOpen, FinClose) - LowerWick / 3);
+        CandidateTarget = HistHigh[1];
+        for J = 2 to 5 begin
+            CandidateTarget = MaxList(CandidateTarget, HistHigh[J]);
+        end;
+
+        SignalOK = DownWave and DropPct > FadeDropPct and TrendOK
+            and HammerOK and VolRatio >= VolMult;
+
+        if PrintAudit then
+            Print("H60_BAR date=", Date:7:0, " time=", Time:4:0,
+                " drop=", DropPct:8:4, " volratio=", VolRatio:8:4,
+                " body=", BodySize:8:0, " lower=", LowerWick:8:0,
+                " upper=", UpperWick:8:0, " trend=", TrendOK,
+                " mp=", MarketPosition:2:0, " used=", WaveUsed,
+                " last=", FinLast, " pass=", SignalOK);
+
+        if MarketPosition = 1 then begin
+            Held60 = Held60 + 1;
+            if not ExitSession and ExitCode = 0 then begin
+                if FinClose <= ActiveStop then
+                    ExitCode = 2
+                else if Held60 >= 2 and FinClose <= HistLow[1] then
+                    ExitCode = 3
+                else begin
+                    if Held60 = 2 and FinLow <= WickStop
+                        and FinClose > WickStop then begin
+                        ActiveStop = FinLow;
+                        StopMoved = true;
+                    end;
+                    if not TailArmed and FinClose > MeanShort then begin
+                        TailArmed = true;
+                        if CurrentContracts = 2 then
+                            HalfOut = true;
+                    end;
+                end;
+            end;
+        end else if SignalOK and not WaveUsed and not FinLast then begin
+            WickStop = CandidateStop;
+            ActiveStop = CandidateStop;
+            TargetPrice = CandidateTarget;
+            WaveUsed = true;
+            Buy ("H60Entry") 2 contracts next bar at market;
+        end;
+    end;
+
+    WasDownWave = DownWave;
+
+    for J = 25 downto 2 begin
+        HistClose[J] = HistClose[J - 1];
+        HistHigh[J] = HistHigh[J - 1];
+        HistLow[J] = HistLow[J - 1];
+        HistVolume[J] = HistVolume[J - 1];
+    end;
+    HistClose[1] = FinClose;
+    HistHigh[1] = FinHigh;
+    HistLow[1] = FinLow;
+    HistVolume[1] = FinVolume;
+    HistoryCount = MinList(HistoryCount + 1, 25);
+end;
+
+{ ---------- orders: every stop exit has no quantity = all contracts ---------- }
+if MarketPosition = 1 then begin
+    if ExitSession then begin
+        Sell ("H60SessExit") next bar at market;
+        if PrintAudit then
+            Print("H60_SESS date=", Date:7:0, " time=", Time:4:0,
+                " qty=", CurrentContracts:2:0);
+    end else if ExitCode = 1 then
+        Sell ("H60Invalid") next bar at market
+    else if ExitCode = 2 then
+        Sell ("H60CloseStop") next bar at market
+    else if ExitCode = 3 then
+        Sell ("H60LowBreak") next bar at market
+    else begin
+        if HalfOut then
+            Sell ("H60MAHalf") 1 contract next bar at market;
+        if StopMode = 1 or StopMoved then
+            Sell ("H60Stop") next bar at ActiveStop stop;
+        if TailArmed and (CurrentContracts = 1 or HalfOut) then
+            Sell ("H60Target") 1 contract
+                next bar at (TargetPrice + TickSize) limit;
+    end;
+end;
+
+PriorKey = MinuteKey;
+WasLong = MarketPosition = 1;

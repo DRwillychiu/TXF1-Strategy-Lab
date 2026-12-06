@@ -1,0 +1,80 @@
+{
+  "00631L": {
+    "n_days": 232,
+    "beta_rebalance": 0.822550280575744,
+    "t_rebalance": 31.98586516700713,
+    "beta_flow": 0.879891740618235,
+    "t_flow": 23.840277856417803,
+    "r2_uncentered": 0.827101037365672,
+    "sign_agree_top25pct_rebalance_days": 0.8103448275862069,
+    "skipped": [
+      {
+        "date": "20260223",
+        "why": "gap12"
+      },
+      {
+        "date": "20260325",
+        "why": "split"
+      },
+      {
+        "date": "20260407",
+        "why": "gap5"
+      },
+      {
+        "date": "20260508",
+        "why": "no_price"
+      },
+      {
+        "date": "20260604",
+        "why": "no_price"
+      },
+      {
+        "date": "20260831",
+        "why": "no_price"
+      },
+      {
+        "date": "20260929",
+        "why": "gap5"
+      },
+      {
+        "date": "20261027",
+        "why": "gap5"
+      },
+      {
+        "date": "20261125",
+        "why": "no_price"
+      }
+    ],
+    "median_abs_actual_contracts": 400.0,
+    "median_abs_rebalance_contracts": 345.364813142207
+  },
+  "00632R": {
+    "n_days": 233,
+    "beta_rebalance": 0.9086047713299173,
+    "t_rebalance": 67.64986327499811,
+    "beta_flow": 0.8555360454540092,
+    "t_flow": 27.644979415083466,
+    "r2_uncentered": 0.9519814187057006,
+    "sign_agree_top25pct_rebalance_days": 0.9482758620689655,
+    "skipped": [
+      {
+        "date": "20260223",
+        "why": "gap12"
+      },
+      {
+        "date": "20260407",
+        "why": "gap5"
+      },
+      {
+        "date": "20260929",
+        "why": "gap5"
+      },
+      {
+        "date": "20261027",
+        "why": "gap5"
+      }
+    ],
+    "median_abs_actual_contracts": 70.0,
+    "median_abs_rebalance_contracts": 82.04242512873188
+  }
+}

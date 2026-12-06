@@ -1,0 +1,8 @@
+{
+  "file": "PLUNGE_STEP4_criteria_LOCKED_20261127_2053.md",
+  "sha256": "234be69acb921b03f49fa9ebf10772883ce017a16330d759604ef2bb76c9ff03",
+  "locked_at": "2026-11-27T20:53:28+08:00",
+  "decision_event": "ev_20261127204943_7ab1",
+  "authority": "Willy 20:49 指示今天走完四步；門檻結構沿用 19:47 核准的上一題",
+  "not_run_before_lock": "S1、S2 在 2018–2026 都沒跑過"
+}

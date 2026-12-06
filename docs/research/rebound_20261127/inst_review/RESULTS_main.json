@@ -1,0 +1,182 @@
+{
+ "A1": {
+  "b20": {
+   "n": 72,
+   "win": 56.94444444444444,
+   "pts": 9850.0,
+   "money": 1970000.0,
+   "pf": 2.454518606024808,
+   "mdd": 1092.0,
+   "ann": 14.231457674050633,
+   "years": 6.921286789869952,
+   "ex_max": 6664.0,
+   "worst": -1092.0,
+   "best": 3186.0
+  },
+  "b25": {
+   "n": 33,
+   "win": 63.63636363636363,
+   "pts": 9593.0,
+   "money": 1918600.0,
+   "pf": 3.1851936218678816,
+   "mdd": 1092.0,
+   "ann": 49.98349857346648,
+   "years": 1.919233401779603,
+   "ex_max": 6407.0,
+   "worst": -1092.0,
+   "best": 3186.0
+  },
+  "mc_dd_pts": 2322.0
+ },
+ "data": {
+  "rows": 2435281,
+  "first": "2018-01-02 08:46:00",
+  "last": "2026-12-03 17:56:00",
+  "last_close": 41596.0,
+  "sha256": "fb08e54989c9529059b69f7ff9b93e6d9780e942b169298b463b6abb1b78fe43",
+  "monotonic": true,
+  "dup": 0,
+  "ohlc_bad": 0,
+  "bars_0845": 0,
+  "bars_0846": 2168,
+  "bars_1345": 2057,
+  "bars_1346": 0,
+  "bars_1500": 0,
+  "bars_1501": 2161,
+  "bars_0500": 2163,
+  "bars_0501": 0,
+  "time_is_bar_end": true
+ },
+ "A2": {
+  "n": 78,
+  "all_cond": 78,
+  "stop_ok": 78,
+  "target_ok": 78,
+  "fill_open": 78,
+  "before": 78,
+  "gap1": 78,
+  "gap_hist": {
+   "1": 78
+  },
+  "entry_minutes": {
+   "1": 49,
+   "46": 29
+  },
+  "market_leg_fill_is_open": 111,
+  "market_legs": 111
+ },
+ "A3": {
+  "settle_days": 107,
+  "roll_n": 107,
+  "roll_gap_mean": -7.327102803738318,
+  "roll_gap_median_abs": 55.0,
+  "roll_gap_pct_median_abs": 0.3306696059520529,
+  "normal_gap_median_abs": 11.0,
+  "normal_gap_pct_median_abs": 0.06622208650474004,
+  "roll_gap_2026_mean": 274.90909090909093,
+  "normal_gap_2026_mean": 8.104265402843602,
+  "trades_cross_session": 0,
+  "sig_window5_spans_roll": 0,
+  "sig_trend47_spans_roll": 11,
+  "trades": 78,
+  "trend_span_trades_pts": 1896.0,
+  "trend_span_trades_2026": 6
+ },
+ "B5_months": {
+  "top3": [
+   "2026-11",
+   "2026-07",
+   "2026-03"
+  ],
+  "top3_pts": 9855.0,
+  "share": 1.0122226787181594,
+  "months_with_trades": 8,
+  "months_negative": 3
+ },
+ "B5": {
+  "share_2026_of_2020_26": 0.9884263959390863,
+  "pts_2020_2025": 114.0,
+  "top1_share": 0.32345177664974617
+ },
+ "C10_vol_corr": -0.06666666666666667,
+ "D11": {
+  "mc_intraday_dd": 2322.0,
+  "closed_mdd": 1092.0,
+  "my_dd_close_close": 2190.0,
+  "my_dd_close_close_at": "2026-11-20 21:34:00",
+  "my_dd_high_low": 2322.0,
+  "my_dd_high_low_at": "2026-11-20 21:35:00",
+  "my_dd_close_low": 2244.0,
+  "my_dd_close_low_at": "2026-11-20 21:35:00",
+  "max_mae_lot": -699.0,
+  "max_mae_when": "2026-11-19 11:46:00",
+  "max_mae_pct": -1.7845289762573397,
+  "worst_mtm_2lots": -1408.0,
+  "worst_mtm_when": "2026-11-19 11:46:00",
+  "mae_beyond_stop_n": 42,
+  "mae_beyond_stop_max": 367.0,
+  "stop_dist_median": 55.0,
+  "stop_dist_2026_median": 111.0,
+  "stop_dist_max": 482.0,
+  "worst_60m": {
+   "開到收": {
+    "pct": 4.06527616840479,
+    "when": "2024-08-05 09:45:00",
+    "pts_at_now": 1690.9922750096564,
+    "money_2big": 676396.9100038626,
+    "pct_of_cap": 33.819845500193125,
+    "p99_9": 1.7855498203290483
+   },
+   "開到低": {
+    "pct": 6.110590440487348,
+    "when": "2021-05-12 11:45:00",
+    "pts_at_now": 2541.7611996251176,
+    "money_2big": 1016704.479850047,
+    "pct_of_cap": 50.83522399250236,
+    "p99_9": 2.386252294325925
+   },
+   "前收到低（同盤）": {
+    "pct": 6.104723819045239,
+    "when": "2021-05-12 11:45:00",
+    "pts_at_now": 2539.3209197700576,
+    "money_2big": 1015728.3679080231,
+    "pct_of_cap": 50.78641839540115,
+    "p99_9": 2.1415457675302374
+   },
+   "前收到收（同盤）": {
+    "pct": 3.1980416929879976,
+    "when": "2026-11-25 10:45:00",
+    "pts_at_now": 1330.2574226152874,
+    "money_2big": 532102.969046115,
+    "pct_of_cap": 26.605148452305748,
+    "p99_9": 1.6171301147684536
+   }
+  }
+ },
+ "D12": {
+  "price": 41596.0,
+  "big_notional_2": 16638400.0,
+  "big_lev": 8.3192,
+  "micro_notional_2": 831920.0,
+  "micro_lev": 5.546133333333334,
+  "mc_account_needed": 222400.0
+ },
+ "D13": {
+  "entry_range_median": 20.5,
+  "entry_range_2026_median": 47.0,
+  "entry_range_mean": 28.653846153846153,
+  "entry_gap_abs_median": 1.0,
+  "entry_gap_abs_2026_median": 3.0,
+  "all_4601_range_2026_median": 31.0,
+  "all_4601_range_2026_p90": 87.0,
+  "fee_pts_per_trade_now": 3.96768,
+  "target_legs": 14,
+  "target_touch_only": 1,
+  "target_touch_only_pts": 38.0,
+  "target_legs_pts": 5647.0
+ },
+ "runtime_sec": 6.2404632568359375,
+ "placebo_draws": 5000,
+ "nsim": 20000,
+ "seed": 20261204
+}

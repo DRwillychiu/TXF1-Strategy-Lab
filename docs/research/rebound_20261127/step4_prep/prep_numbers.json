@@ -1,0 +1,102 @@
+{
+  "note": "指數水準由 00632R 規模 ÷（TX 口數 × 200）近似；00632R 早年也有少量 NYF，會略為高估指數（低估口數）",
+  "by_year": {
+    "2018": {
+      "n": 12,
+      "aum_total_e8_median": 601,
+      "aum_00631L_share_median": 0.016,
+      "contracts_per_1pct_median": 548,
+      "index_implied_median": 11272,
+      "call_pct_median": 0.845,
+      "liq_pct_median": 2.76
+    },
+    "2019": {
+      "n": 9,
+      "aum_total_e8_median": 578,
+      "aum_00631L_share_median": 0.015,
+      "contracts_per_1pct_median": 516,
+      "index_implied_median": 11193,
+      "call_pct_median": 1.0,
+      "liq_pct_median": 3.21
+    },
+    "2020": {
+      "n": 11,
+      "aum_total_e8_median": 868,
+      "aum_00631L_share_median": 0.029,
+      "contracts_per_1pct_median": 663,
+      "index_implied_median": 12260,
+      "call_pct_median": 1.33,
+      "liq_pct_median": 4.22
+    },
+    "2021": {
+      "n": 11,
+      "aum_total_e8_median": 761,
+      "aum_00631L_share_median": 0.189,
+      "contracts_per_1pct_median": 397,
+      "index_implied_median": 18619,
+      "call_pct_median": 1.13,
+      "liq_pct_median": 3.61
+    },
+    "2022": {
+      "n": 11,
+      "aum_total_e8_median": 660,
+      "aum_00631L_share_median": 0.196,
+      "contracts_per_1pct_median": 355,
+      "index_implied_median": 16184,
+      "call_pct_median": 1.33,
+      "liq_pct_median": 4.26
+    },
+    "2023": {
+      "n": 11,
+      "aum_total_e8_median": 518,
+      "aum_00631L_share_median": 0.166,
+      "contracts_per_1pct_median": 269,
+      "index_implied_median": 18509,
+      "call_pct_median": 1.11,
+      "liq_pct_median": 3.58
+    },
+    "2024": {
+      "n": 46,
+      "aum_total_e8_median": 537,
+      "aum_00631L_share_median": 0.433,
+      "contracts_per_1pct_median": 218,
+      "index_implied_median": 24751,
+      "call_pct_median": 1.0550000000000002,
+      "liq_pct_median": 3.41
+    },
+    "2025": {
+      "n": 71,
+      "aum_total_e8_median": 700,
+      "aum_00631L_share_median": 0.538,
+      "contracts_per_1pct_median": 256,
+      "index_implied_median": 27002,
+      "call_pct_median": 1.43,
+      "liq_pct_median": 4.59
+    },
+    "2026": {
+      "n": 213,
+      "aum_total_e8_median": 2465,
+      "aum_00631L_share_median": 0.9,
+      "contracts_per_1pct_median": 527,
+      "index_implied_median": 42904,
+      "call_pct_median": 1.6,
+      "liq_pct_median": 5.16
+    }
+  },
+  "latest": {
+    "date": "2026-11-26",
+    "year": 2026,
+    "index_implied": 39460,
+    "aum_total_e8": 3122.0,
+    "aum_00631L_e8": 2876.5,
+    "aum_00632R_e8": 245.4,
+    "contracts_per_1pct_drop": 791,
+    "margin": {
+      "init": 701000,
+      "maint": 538000,
+      "call_pct": 2.07,
+      "liq_pct": 6.66,
+      "init_pct_of_value": 8.88
+    }
+  }
+}

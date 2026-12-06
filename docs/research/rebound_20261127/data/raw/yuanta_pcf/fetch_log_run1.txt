@@ -1,0 +1,4 @@
+plan 675 dates x 2 tickers; to fetch 1350; gap 5.0s; est 112 min
+50/1350 ok=48 empty=2 last=00632R 2025-12-31
+100/1350 ok=96 empty=4 last=00632R 2026-02-04
+150/1350 ok=130 empty=20 last=00632R 2026-03-11

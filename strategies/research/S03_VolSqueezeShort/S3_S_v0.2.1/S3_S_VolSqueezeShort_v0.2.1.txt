@@ -1,0 +1,793 @@
+{ ================================================================================
+  S3_S - VOLATILITY SQUEEZE SHORT
+  MC Load Name: STRATEGY_GEN_S3_VolSqueezeShort   (unchanged)
+  Version     : v0.2.1 (2026-12-04) = v0.2.0 + the 2027 calendar already in L1-L6:
+                Holiday_Tail[64]-[74] (TAIFEX 116-yr calendar, letter 1150003597),
+                Registry_Valid_Until 1271231, settlement 2027-09-15 -> 2027-09-16.
+                No other change; no bar before 2027 is affected.
+                Chart input after the switch: Registry_Valid_Until = 1271231.
+  v0.2.0      : 2026-11-23 cleanup (renamed 2026-11-26 from V1.0.0 per Willy
+                rule "no real money yet -> V0.x.x")
+                = v0.1.0 settled parameters and code only. Trades identical to v0.1.0.
+                Removed: 19 inputs that were OFF or fixed in v0.1.0, and the code that
+                only ran under those settings (night SL widen, confirmation SL,
+                same-day cooldown, mid-exit confirm / peak gate, SP peak / night
+                volume gates, regime / mid-exit / BW-guard on-off switches).
+                Removed order name: SX_VS_SL_Confirmed (never sent in v0.1.0).
+  Evidence    : MC v0.1.0 (2019-05 ~ 2026-11-20, 2 lots, slip 1000):
+                102 trades / Net 4,137,600. v0.2.1 must reproduce it trade by trade.
+  Prev Version: v0.2.0 (2026-11-23); v0.1.0 = v1.9.7 SLcap + BWPctile 55 (2026-11-21).
+                Full history: strategies/research/S03_VolSqueezeShort/ (v1.x files).
+
+  IDEA (one line):
+    After a long quiet range (Bollinger width squeezed), short only when price
+    breaks DOWN out of the squeeze floor with real force, in a bear or strong-bull
+    regime. Exit fast if the 1-minute tape turns against us.
+
+  CHART SETUP REQUIRED:
+    Data1 = TXF1 1-minute   (execution, exits, 1M danger score)
+    Data2 = TXF1 60-minute  (Bollinger squeeze, entry decision, ATR)
+    Data3 = TXF1 240-minute (regime MA 60 / 160 bars ~ 13 / 34 trading days)
+    IntrabarOrderGeneration = FALSE. 2 lots.
+
+  FLOW:
+    1. Regime  (Data3): fast MA / slow MA ratio. 0.98-1.05 (range / weak bull) = no entry.
+    2. Squeeze (Data2): band width ranked in last BWLookback 60M bars; rank <= BWPctile
+                        arms a "hunt"; floor = lower band, then lowest low while armed.
+    3. Entry   (Data2 close): armed, close < lower band, close < floor - 0.15 ATR -> short.
+    4. Exits, in priority order:
+         Kill switch / holiday registry expired / holiday tail / settlement day
+         SP armed priority fire (profit give-back reached the tiered floor)
+         1M danger score exit
+         TP limit (entry - 2 ATR)
+         Mid-band exit (60M close above mid band, held >= 2 bars)
+         Time stop (35 x 60M bars)
+         SP floor stop, else fixed SL (3.25 ATR, capped at entry + 1.5%)
+    5. Hunt circuit breaker: 4 consecutive 1M-score exits in one hunt -> disarm.
+================================================================================ }
+
+[IntrabarOrderGeneration = False]
+
+
+{ ============================================================
+  SECTION 1 - INPUTS (33; defaults = MC v0.1.0 report values)
+  ============================================================ }
+
+inputs:
+    { Bollinger squeeze (Data2 60M) }
+    BBLen                     ( 45    ),   { band length }
+    BBStd                     ( 2.0   ),   { band width in std devs }
+    BWLookback                ( 120   ),   { 60M bars used to rank band width }
+    BWPctile                  ( 55    ),   { squeeze = width rank <= this % }
+
+    { ATR stops / target (Data2 60M) }
+    ATR_Len                   ( 14    ),
+    StopATRMult               ( 3.25  ),   { SL distance = ATR x this, frozen at entry }
+    SL_Pct                    ( 1.5   ),   { SL never wider than entry x this % }
+    TargetATRMult             ( 2     ),   { TP = entry - ATR x this }
+
+    { Exit timing }
+    MaxBars                   ( 35    ),   { time stop, in 60M bars }
+    MidExit_MinBars           ( 2     ),   { mid-band exit only after this many 60M bars }
+
+    { Trailing stop-profit (SP) }
+    SP_Trigger_ATRMult        ( 2.0   ),   { SP arms when peak profit >= ATR x this }
+    SP_Retain_Pct             ( 70    ),   { keep % of peak profit, peak < 100 pts }
+    SP_Retain_Tier1_Pct       ( 80    ),   { peak >= 100 pts }
+    SP_Retain_Tier2_Pct       ( 85    ),   { peak >= 200 pts }
+    SP_Retain_Tier3_Pct       ( 90    ),   { peak >= 300 pts }
+
+    { Entry force / hunt breaker }
+    Thrust_Margin_ATR         ( 0.15  ),   { must close below floor by ATR x this }
+    Hunt_Max_Stops            ( 4     ),   { consecutive 1M exits before hunt disarms }
+
+    { Regime (Data3 240M) }
+    Regime_FastMA             ( 60    ),
+    Regime_SlowMA             ( 160   ),
+
+    { Safety (Rule #11 / #12) }
+    Holiday_Flat_Time         ( 415   ),   { flatten from this time before a holiday }
+    Registry_Valid_Until      ( 1271231 ), { holiday table valid until (MC date) }
+    Manual_Kill_Switch        ( False ),   { True = flatten and block entries }
+    Settlement_Flat_Time      ( 1230  ),   { flatten from this time on settlement day }
+
+    { 1M danger score exit }
+    ML_ActivationPct          ( 20    ),   { score only once loss > SL dist x this % }
+    ML_ScoreTrigger           ( 35    ),   { exit when score % >= this }
+    ML_MinCategories          ( 3     ),   { and at least this many factor groups hit }
+    ML_VolSpikeMult           ( 2     ),
+    ML_VolAvgLen              ( 15    ),
+    ML_SpeedBars              ( 5     ),
+    ML_SpeedThreshPts         ( 30    ),
+    ML_ATR_Short_Len          ( 3     ),
+    ML_ATR_Long_Len           ( 90    ),
+    ML_ATR_Ratio              ( 2.5   );
+
+
+{ ============================================================
+  SECTION 2 - VARIABLES
+  ============================================================ }
+
+variables:
+    { Bollinger / squeeze }
+    v_MidBand                ( 0     ),
+    v_UpperBand              ( 0     ),
+    v_LowerBand              ( 0     ),
+    v_BandWidth              ( 0     ),
+    v_BWRank                 ( 0     ),
+    v_BWCount                ( 0     ),
+    v_Squeeze                ( False ),
+    v_BW_Ptr                 ( 0     ),
+    v_BW_Filled              ( 0     ),
+
+    { Hunt state machine }
+    v_Hunt_Active            ( False ),
+    v_Hunt_Low               ( 0     ),
+    v_Hunt_StopCount         ( 0     ),
+    v_Was_1M_Stop            ( False ),
+
+    { ATR / distances }
+    v_ATR                    ( 0     ),
+    v_StopDist               ( 0     ),
+    v_TargetDist             ( 0     ),
+
+    { Trade state }
+    v_EntryBar               ( 0     ),
+    v_Prev_MP                ( 0     ),
+
+    { Frozen SL }
+    v_SL_Locked              ( False ),
+    v_Frozen_ATR             ( 0     ),
+    v_Frozen_SL_Dist         ( 0     ),
+    v_SL_Level_Effective     ( 0     ),
+
+    { SP state }
+    v_SP_Armed               ( False ),
+    v_Peak_Profit_Pts        ( 0     ),
+    v_SP_Floor_Price         ( 0     ),
+    v_SP_Retain_Dynamic      ( 70    ),
+
+    { Regime }
+    v_MA_Fast_D              ( 0     ),
+    v_MA_Slow_D              ( 0     ),
+    v_Regime_Ratio           ( 1     ),
+    v_In_WeakBull_Zone       ( False ),
+    v_In_Range_Zone          ( False ),
+    v_Regime_OK              ( True  ),
+
+    { Safety }
+    v_Holiday_Block          ( False ),
+    v_Registry_Expired       ( False ),
+    v_Settlement_Day         ( False ),
+    Registry_Warn_ID         ( -1    ),
+    hidx                     ( 0     ),
+    v_i                      ( 0     ),
+    ExitFired                ( 0     ),
+
+    { 1M danger score }
+    v_1M_ExitFired           ( False ),
+    v_1M_Score               ( 0     ),
+    v_1M_Score_Pct           ( 0     ),
+    v_1M_CatCount            ( 0     ),
+    v_1M_Trigger             ( False ),
+    v_1M_Loss                ( 0     ),
+    v_1M_Gate1               ( False ),
+    v_1M_Gate2               ( False ),
+    v_1M_Gate3               ( False ),
+    v_Score_A1               ( 0     ),
+    v_Score_A2               ( 0     ),
+    v_Score_A4               ( 0     ),
+    v_Score_A6               ( 0     ),
+    v_Score_B1               ( 0     ),
+    v_Score_B2               ( 0     ),
+    v_Score_C1               ( 0     ),
+    v_Score_C2               ( 0     ),
+    v_Score_D2               ( 0     ),
+    v_Score_D3               ( 0     ),
+    v_Score_E3               ( 0     ),
+    v_1M_Body                ( 0     ),
+    v_1M_LowerShadow         ( 0     ),
+    v_1M_AvgVol              ( 0     ),
+    v_1M_Body0               ( 0     ),
+    v_1M_Body1               ( 0     ),
+    v_1M_Body2               ( 0     ),
+    v_1M_ConsecUp            ( 0     ),
+    v_1M_Speed_Cur           ( 0     ),
+    v_1M_Speed_Prev          ( 0     ),
+    v_1M_SpeedBarsP1         ( 0     ),
+    v_1M_ATR_S               ( 0     ),
+    v_1M_ATR_L               ( 0     );
+
+
+arrays:
+    Holiday_Tail[80]( 0 ),
+    BW_History[150]( 0 );
+
+
+{ ============================================================
+  SECTION 3 - HOLIDAY TAIL REGISTRY (TAIFEX-verified)
+  Night session before each listed date is flattened at Holiday_Flat_Time.
+  ============================================================ }
+
+if CurrentBar = 1 then begin
+
+    { --- 2019 --- }
+    Holiday_Tail[1]  = 1190913;
+    Holiday_Tail[2]  = 1191010;
+    Holiday_Tail[3]  = 1200101;
+
+    { --- 2020 --- }
+    Holiday_Tail[4]  = 1200121;
+    Holiday_Tail[5]  = 1200228;
+    Holiday_Tail[6]  = 1200402;
+    Holiday_Tail[7]  = 1200501;
+    Holiday_Tail[8]  = 1200625;
+    Holiday_Tail[9]  = 1201001;
+    Holiday_Tail[10] = 1201009;
+    Holiday_Tail[11] = 1210101;
+
+    { --- 2021 --- }
+    Holiday_Tail[12] = 1210206;
+    Holiday_Tail[13] = 1210227;
+    Holiday_Tail[14] = 1210402;
+    Holiday_Tail[15] = 1210612;
+    Holiday_Tail[16] = 1210918;
+    Holiday_Tail[17] = 1211009;
+    Holiday_Tail[18] = 1211231;
+
+    { --- 2022 --- }
+    Holiday_Tail[19] = 1220127;
+    Holiday_Tail[20] = 1220226;
+    Holiday_Tail[21] = 1220402;
+    Holiday_Tail[22] = 1220430;
+    Holiday_Tail[23] = 1220603;
+    Holiday_Tail[24] = 1220909;
+    Holiday_Tail[25] = 1221008;
+    Holiday_Tail[26] = 1221231;
+
+    { --- 2023 --- }
+    Holiday_Tail[27] = 1230118;
+    Holiday_Tail[28] = 1230225;
+    Holiday_Tail[29] = 1230401;
+    Holiday_Tail[30] = 1230429;
+    Holiday_Tail[31] = 1230622;
+    Holiday_Tail[32] = 1230929;
+    Holiday_Tail[33] = 1231007;
+    Holiday_Tail[34] = 1231230;
+
+    { --- 2024 --- }
+    Holiday_Tail[35] = 1240206;
+    Holiday_Tail[36] = 1240228;
+    Holiday_Tail[37] = 1240404;
+    Holiday_Tail[38] = 1240501;
+    Holiday_Tail[39] = 1240608;
+    Holiday_Tail[40] = 1240917;
+    Holiday_Tail[41] = 1241010;
+    Holiday_Tail[42] = 1250101;
+
+    { --- 2025 --- }
+    Holiday_Tail[43] = 1250123;
+    Holiday_Tail[44] = 1250228;
+    Holiday_Tail[45] = 1250403;
+    Holiday_Tail[46] = 1250501;
+    Holiday_Tail[47] = 1250530;
+    Holiday_Tail[48] = 1250927;
+    Holiday_Tail[49] = 1251004;
+    Holiday_Tail[50] = 1251010;
+    Holiday_Tail[51] = 1251024;
+    Holiday_Tail[52] = 1251225;
+    Holiday_Tail[53] = 1260101;
+
+    { --- 2026 (TAIFEX official 115-yr calendar) --- }
+    Holiday_Tail[54] = 1260212;
+    Holiday_Tail[55] = 1260227;
+    Holiday_Tail[56] = 1260403;
+    Holiday_Tail[57] = 1260501;
+    Holiday_Tail[58] = 1260619;
+    Holiday_Tail[59] = 1260925;
+    Holiday_Tail[60] = 1261009;
+    Holiday_Tail[61] = 1261024;
+    Holiday_Tail[62] = 1261225;
+    Holiday_Tail[63] = 1270101;
+
+    { --- 2027 (TAIFEX official 116-yr calendar, letter 1150003597) --- }
+    Holiday_Tail[64] = 1270202;
+    Holiday_Tail[65] = 1270227;
+    Holiday_Tail[66] = 1270403;
+    Holiday_Tail[67] = 1270430;
+    Holiday_Tail[68] = 1270609;
+    Holiday_Tail[69] = 1270915;
+    Holiday_Tail[70] = 1270928;
+    Holiday_Tail[71] = 1271009;
+    Holiday_Tail[72] = 1271023;
+    Holiday_Tail[73] = 1271224;
+    Holiday_Tail[74] = 1271231;
+
+    { 2028 onward: rebuild from TAIFEX 117-yr calendar and extend Registry_Valid_Until }
+end;
+
+
+{ ============================================================
+  SECTION 4 - HOLIDAY / REGISTRY / SETTLEMENT FLAGS
+  ============================================================ }
+
+v_Holiday_Block = False;
+
+if Time < 500 then begin
+    for hidx = 1 to 80 begin
+        if Date = Holiday_Tail[hidx] then
+            v_Holiday_Block = True;
+    end;
+end;
+
+{ Past the registry date: block entries and flatten (fail-safe) }
+v_Registry_Expired = False;
+
+if Date > Registry_Valid_Until then begin
+    v_Registry_Expired = True;
+    v_Holiday_Block    = True;
+end;
+
+{ Monthly settlement day = 3rd Wednesday; deferral table for a closed 3rd Wed (2027 only) }
+v_Settlement_Day = ( DayOfWeek( Date ) = 3 ) and
+                   ( DayOfMonth( Date ) >= 15 ) and
+                   ( DayOfMonth( Date ) <= 21 );
+if Date = 1270915 then v_Settlement_Day = False;  { Settle_Skip 2027-09-15 closed }
+if Date = 1270916 then v_Settlement_Day = True;   { Settle_Add  2027-09-16 deferred }
+
+{ Red chart warning 30 days before the registry expires }
+if LastBarOnChart and
+   DateToJulian( Date ) >= DateToJulian( Registry_Valid_Until ) - 30 then begin
+    if Registry_Warn_ID < 0 then begin
+        Registry_Warn_ID = Text_New( Date, Time, High + 400,
+            "HOLIDAY REGISTRY EXPIRES " +
+            NumToStr( Registry_Valid_Until, 0 ) +
+            " - REBUILD FROM TAIFEX CALENDAR" );
+        Text_SetColor( Registry_Warn_ID, Red );
+        Text_SetSize( Registry_Warn_ID, 14 );
+        Text_SetAttribute( Registry_Warn_ID, 1, True );
+    end;
+end;
+
+
+{ ============================================================
+  SECTION 5 - REGIME FILTER (Data3 240M, prior bar)
+  Ratio = MA60 / MA160. Blocked: range 0.98-1.02 and weak bull 1.02-1.05.
+  Allowed: bear (< 0.98) and strong bull (>= 1.05).
+  ============================================================ }
+
+v_MA_Fast_D = ( Average( Close, Regime_FastMA ) of Data3 )[1];
+v_MA_Slow_D = ( Average( Close, Regime_SlowMA ) of Data3 )[1];
+
+if v_MA_Slow_D > 0 then
+    v_Regime_Ratio = v_MA_Fast_D / v_MA_Slow_D
+else
+    v_Regime_Ratio = 1;
+
+v_In_WeakBull_Zone = ( v_Regime_Ratio > 1.02 ) and ( v_Regime_Ratio < 1.05 );
+v_In_Range_Zone = ( v_Regime_Ratio >= 0.98 ) and ( v_Regime_Ratio <= 1.02 );
+
+v_Regime_OK = True;
+
+if v_In_Range_Zone = True then
+    v_Regime_OK = False;
+
+if v_In_WeakBull_Zone = True then
+    v_Regime_OK = False;
+
+
+{ ============================================================
+  SECTION 6 - BOLLINGER SQUEEZE + HUNT STATE (on each 60M close)
+  ARM    : squeeze bar -> hunt active, floor = current lower band.
+  DISARM : no squeeze and 60M close back above mid band (structure repaired).
+  Floor is lowered to each armed bar's low in Section 8, AFTER the entry check,
+  so entry always compares with PRIOR bars' floor.
+  ============================================================ }
+
+if BarStatus(2) = 2 then begin
+
+    v_MidBand   = Average( Close, BBLen ) of Data2;
+    v_UpperBand = v_MidBand + BBStd * StandardDev( Close, BBLen, 1 ) of Data2;
+    v_LowerBand = v_MidBand - BBStd * StandardDev( Close, BBLen, 1 ) of Data2;
+
+    if v_MidBand > 0 then
+        v_BandWidth = ( v_UpperBand - v_LowerBand ) / v_MidBand * 100
+    else
+        v_BandWidth = 0;
+
+    { Rank = % of stored bars NARROWER than now (low rank = squeeze) }
+    v_BWCount = 0;
+    for v_i = 1 to v_BW_Filled begin
+        if BW_History[v_i] < v_BandWidth then
+            v_BWCount = v_BWCount + 1;
+    end;
+    if v_BW_Filled > 0 then
+        v_BWRank = v_BWCount / v_BW_Filled * 100
+    else
+        v_BWRank = 100;
+
+    v_Squeeze = ( v_BWRank <= BWPctile );
+
+    { Equal-width guard: no narrower bar at all (count 0) with >= 5 stored
+      bars is not a squeeze (avoids rank 0 false positive). }
+    if v_BWCount = 0 and v_BW_Filled >= 5 then
+        v_Squeeze = False;
+
+    if v_Squeeze = True then begin
+        if v_Hunt_Active = False then
+            v_Hunt_StopCount = 0;
+        v_Hunt_Active = True;
+        v_Hunt_Low    = v_LowerBand;
+    end
+    else if ( v_Hunt_Active = True ) and ( Close of Data2 > v_MidBand ) then begin
+        v_Hunt_Active    = False;
+        v_Hunt_Low       = 0;
+        v_Hunt_StopCount = 0;
+    end;
+
+    { Store width in circular buffer (after the comparison) }
+    v_BW_Ptr = v_BW_Ptr + 1;
+    if v_BW_Ptr > BWLookback then
+        v_BW_Ptr = 1;
+    BW_History[v_BW_Ptr] = v_BandWidth;
+    if v_BW_Filled < BWLookback then
+        v_BW_Filled = v_BW_Filled + 1;
+
+end;
+
+
+{ ============================================================
+  SECTION 7 - ATR, FROZEN SL, ENGINE STOP
+  ============================================================ }
+
+v_ATR        = AvgTrueRange( ATR_Len ) of Data2;
+v_StopDist   = v_ATR * StopATRMult;
+v_TargetDist = v_ATR * TargetATRMult;
+
+if MarketPosition = -1 then begin
+    { Freeze SL distance once, on the first bar in position }
+    if v_SL_Locked = False then begin
+        v_Frozen_ATR     = v_ATR;
+        v_Frozen_SL_Dist = v_Frozen_ATR * StopATRMult;
+        v_SL_Locked      = True;
+    end;
+    { In-position SL level, capped at entry + SL_Pct % }
+    v_SL_Level_Effective = EntryPrice + v_Frozen_SL_Dist;
+    if SL_Pct > 0 then
+        v_SL_Level_Effective = MinList( v_SL_Level_Effective,
+                                        EntryPrice + EntryPrice * SL_Pct / 100 );
+end
+else begin
+    { Flat: reset per-trade state }
+    v_SL_Locked          = False;
+    v_Frozen_ATR         = 0;
+    v_Frozen_SL_Dist     = 0;
+    v_SL_Level_Effective = 0;
+    v_SP_Armed           = False;
+    v_Peak_Profit_Pts    = 0;
+    v_SP_Floor_Price     = 0;
+    v_SP_Retain_Dynamic  = SP_Retain_Pct;
+end;
+
+if v_SL_Locked = True then
+    v_StopDist = v_Frozen_SL_Dist;
+
+{ Engine stop cap. Pre-entry, EntryPrice is unknown, so Close is the anchor. }
+if SL_Pct > 0 then
+    v_StopDist = MinList( v_StopDist, Close * SL_Pct / 100 );
+
+{ Engine stop guards the entry bar. SetStopContract first = per-contract amount. }
+if MarketPosition >= 0 then begin
+    SetStopContract;
+    SetStopLoss( v_StopDist * BigPointValue );
+end;
+
+
+{ ============================================================
+  SECTION 7.5 - 1M DANGER SCORE (Data1, while short)
+  Gate 1: open loss > frozen SL distance x ML_ActivationPct %.
+  Score 11 factors in 5 groups (max 30). Exit when score % >= ML_ScoreTrigger
+  AND at least ML_MinCategories groups fired.
+  ============================================================ }
+
+if MarketPosition = -1 and v_1M_ExitFired = False then begin
+
+    v_Score_A1 = 0;
+    v_Score_A2 = 0;
+    v_Score_A4 = 0;
+    v_Score_A6 = 0;
+    v_Score_B1 = 0;
+    v_Score_B2 = 0;
+    v_Score_C1 = 0;
+    v_Score_C2 = 0;
+    v_Score_D2 = 0;
+    v_Score_D3 = 0;
+    v_Score_E3 = 0;
+    v_1M_Trigger = False;
+
+    v_1M_Loss = Close - EntryPrice;
+    v_1M_Gate1 = ( v_Frozen_SL_Dist > 0 ) and
+                 ( v_1M_Loss > v_Frozen_SL_Dist * ML_ActivationPct / 100 );
+
+    if v_1M_Gate1 = True then begin
+
+        v_1M_AvgVol = Average( Volume, ML_VolAvgLen );
+        v_1M_Body = AbsValue( Close - Open );
+        v_1M_LowerShadow = MinList( Close, Open ) - Low;
+
+        { Group A - candle patterns }
+        { A1: volume spike + long lower shadow (3) }
+        if Close > Open and
+           v_1M_Body > 0 and
+           v_1M_LowerShadow > 2 * v_1M_Body and
+           v_1M_AvgVol > 0 and
+           Volume > ML_VolSpikeMult * v_1M_AvgVol then
+            v_Score_A1 = 3;
+
+        { A2: bullish engulfing (3) }
+        if Close > Open and
+           Close[1] < Open[1] and
+           Close > Open[1] and
+           Open < Close[1] then
+            v_Score_A2 = 3;
+
+        { A4: 2+ consecutive higher closes (2) }
+        v_1M_ConsecUp = 0;
+        if Close > Close[1] then begin
+            v_1M_ConsecUp = 1;
+            if Close[1] > Close[2] then begin
+                v_1M_ConsecUp = 2;
+                if Close[2] > Close[3] then
+                    v_1M_ConsecUp = 3;
+            end;
+        end;
+        if v_1M_ConsecUp >= 2 then
+            v_Score_A4 = 2;
+
+        { A6: 3 up bars with growing bodies (3) }
+        v_1M_Body0 = AbsValue( Close - Open );
+        v_1M_Body1 = AbsValue( Close[1] - Open[1] );
+        v_1M_Body2 = AbsValue( Close[2] - Open[2] );
+        if Close > Open and
+           Close[1] > Open[1] and
+           Close[2] > Open[2] and
+           v_1M_Body0 > v_1M_Body1 and
+           v_1M_Body1 > v_1M_Body2 and
+           v_1M_Body2 > 0 then
+            v_Score_A6 = 3;
+
+        { Group B - volume / price }
+        { B1: volume spike on an up bar (3) }
+        if v_1M_AvgVol > 0 and
+           Volume > ML_VolSpikeMult * v_1M_AvgVol and
+           Close > Open then
+            v_Score_B1 = 3;
+
+        { B2: rising volume and price, 3 bars (3) }
+        if Volume > Volume[1] and
+           Close > Close[1] and
+           Volume[1] > Volume[2] and
+           Close[1] > Close[2] then
+            v_Score_B2 = 3;
+
+        { Group C - speed }
+        { C1: upward acceleration (3) }
+        v_1M_SpeedBarsP1 = ML_SpeedBars + 1;
+        v_1M_Speed_Cur = Close - Close[ML_SpeedBars];
+        v_1M_Speed_Prev = Close[1] - Close[v_1M_SpeedBarsP1];
+        if v_1M_Speed_Cur > v_1M_Speed_Prev and
+           v_1M_Speed_Cur > 0 then
+            v_Score_C1 = 3;
+
+        { C2: rise over ML_SpeedBars > ML_SpeedThreshPts (3) }
+        if Close - Close[ML_SpeedBars] > ML_SpeedThreshPts then
+            v_Score_C2 = 3;
+
+        { Group D - structure }
+        { D2: gap up over prior high (2) }
+        if Open > High[1] then
+            v_Score_D2 = 2;
+
+        { D3: above entry price (2) }
+        if Close > EntryPrice then
+            v_Score_D3 = 2;
+
+        { Group E - volatility }
+        { E3: short ATR > ML_ATR_Ratio x long ATR (3) }
+        v_1M_ATR_S = AvgTrueRange( ML_ATR_Short_Len );
+        v_1M_ATR_L = AvgTrueRange( ML_ATR_Long_Len );
+        if v_1M_ATR_L > 0 and
+           v_1M_ATR_S > ML_ATR_Ratio * v_1M_ATR_L then
+            v_Score_E3 = 3;
+
+        v_1M_Score = v_Score_A1 + v_Score_A2 + v_Score_A4 + v_Score_A6
+                   + v_Score_B1 + v_Score_B2
+                   + v_Score_C1 + v_Score_C2
+                   + v_Score_D2 + v_Score_D3
+                   + v_Score_E3;
+
+        v_1M_Score_Pct = v_1M_Score / 30 * 100;
+
+        v_1M_Gate2 = ( v_1M_Score_Pct >= ML_ScoreTrigger );
+
+        v_1M_CatCount = 0;
+        if v_Score_A1 + v_Score_A2 + v_Score_A4 + v_Score_A6 > 0 then
+            v_1M_CatCount = v_1M_CatCount + 1;
+        if v_Score_B1 + v_Score_B2 > 0 then
+            v_1M_CatCount = v_1M_CatCount + 1;
+        if v_Score_C1 + v_Score_C2 > 0 then
+            v_1M_CatCount = v_1M_CatCount + 1;
+        if v_Score_D2 + v_Score_D3 > 0 then
+            v_1M_CatCount = v_1M_CatCount + 1;
+        if v_Score_E3 > 0 then
+            v_1M_CatCount = v_1M_CatCount + 1;
+
+        v_1M_Gate3 = ( v_1M_CatCount >= ML_MinCategories );
+
+        v_1M_Trigger = v_1M_Gate1 and v_1M_Gate2 and v_1M_Gate3;
+
+    end;
+
+end;
+
+if MarketPosition <> -1 then
+    v_1M_ExitFired = False;
+
+
+{ ============================================================
+  SECTION 8 - ENTRY (60M close) + HUNT FLOOR UPDATE
+  ============================================================ }
+
+if BarStatus(2) = 2 then begin
+    if ( MarketPosition = 0 ) and
+       ( v_Hunt_Active = True ) and
+       ( Close of Data2 < v_LowerBand ) and
+       ( Close of Data2 < v_Hunt_Low - Thrust_Margin_ATR * v_ATR ) and
+       ( v_Holiday_Block = False ) and
+       ( v_Settlement_Day = False ) and
+       ( v_Registry_Expired = False ) and
+       ( v_Regime_OK = True ) and
+       ( Manual_Kill_Switch = False ) then begin
+        sell short ( "SE_VS_Entry" ) next bar at Market;
+        v_EntryBar = BarNumber of Data2;
+    end;
+end;
+
+{ Lower the hunt floor AFTER the entry check }
+if ( BarStatus(2) = 2 ) and ( v_Hunt_Active = True ) then begin
+    if Low of Data2 < v_Hunt_Low then
+        v_Hunt_Low = Low of Data2;
+end;
+
+
+{ ============================================================
+  SECTION 9 - EXIT CHAIN (first one that fires wins)
+  ============================================================ }
+
+ExitFired = 0;
+
+if MarketPosition = -1 then begin
+
+    { P0-1 Manual kill switch }
+    if ( ExitFired = 0 ) and ( Manual_Kill_Switch = True ) then begin
+        buy to cover ( "SX_VS_Kill" ) next bar at Market;
+        ExitFired = 1;
+    end;
+
+    { P0-2 Holiday registry expired }
+    if ( ExitFired = 0 ) and ( v_Registry_Expired = True ) then begin
+        buy to cover ( "SX_VS_RegistryEnd" ) next bar at Market;
+        ExitFired = 1;
+    end;
+
+    { P0-3 Holiday tail: flatten 04:15-04:55 before a holiday }
+    if ( ExitFired = 0 ) and
+       ( v_Holiday_Block = True ) and
+       ( Time >= Holiday_Flat_Time ) and
+       ( Time <= 455 ) then begin
+        buy to cover ( "SX_VS_HolFlat" ) next bar at Market;
+        ExitFired = 1;
+    end;
+
+    { P0-4 Settlement day: flatten from Settlement_Flat_Time }
+    if ( ExitFired = 0 ) and
+       ( v_Settlement_Day = True ) and
+       ( Time >= Settlement_Flat_Time ) then begin
+        buy to cover ( "SX_VS_Settlement" ) next bar at Market;
+        ExitFired = 1;
+    end;
+
+    { SP tracking: peak profit from 1M lows, arm, tiered floor }
+    if EntryPrice - Low > v_Peak_Profit_Pts then
+        v_Peak_Profit_Pts = EntryPrice - Low;
+
+    if ( v_SP_Armed = False ) and
+       ( v_Peak_Profit_Pts >= v_ATR * SP_Trigger_ATRMult ) then
+        v_SP_Armed = True;
+
+    if v_Peak_Profit_Pts >= 300 then
+        v_SP_Retain_Dynamic = SP_Retain_Tier3_Pct
+    else if v_Peak_Profit_Pts >= 200 then
+        v_SP_Retain_Dynamic = SP_Retain_Tier2_Pct
+    else if v_Peak_Profit_Pts >= 100 then
+        v_SP_Retain_Dynamic = SP_Retain_Tier1_Pct
+    else
+        v_SP_Retain_Dynamic = SP_Retain_Pct;
+
+    if v_SP_Armed = True then
+        v_SP_Floor_Price = EntryPrice - ( v_Peak_Profit_Pts * v_SP_Retain_Dynamic / 100 );
+
+    { P0.5 SP priority fire: 1M close back at/above the SP floor }
+    if ( ExitFired = 0 ) and
+       ( v_SP_Armed = True ) and
+       ( Close >= v_SP_Floor_Price ) then begin
+        buy to cover ( "SX_VS_SP_Armed" ) next bar at Market;
+        ExitFired = 1;
+    end;
+
+    { S-0 1M danger score exit }
+    if ( ExitFired = 0 ) and ( v_1M_Trigger = True ) then begin
+        buy to cover ( "SX_VS_1M_Exit" ) next bar at Market;
+        v_1M_ExitFired = True;
+        v_Was_1M_Stop  = True;
+        ExitFired = 1;
+    end;
+
+    if ExitFired = 0 then begin
+
+        { S-1 TP limit }
+        buy to cover ( "SX_VS_TP" ) next bar at EntryPrice - v_TargetDist limit;
+
+        { S-2 Mid-band exit on 60M close }
+        if BarStatus(2) = 2 then begin
+            if BarNumber of Data2 - v_EntryBar >= MidExit_MinBars and
+               Close of Data2 > v_MidBand then begin
+                buy to cover ( "SX_VS_Mid" ) next bar at Market;
+                ExitFired = 1;
+            end;
+        end;
+
+        { S-3 Time stop on 60M close }
+        if BarStatus(2) = 2 then begin
+            if ExitFired = 0 and
+               BarNumber of Data2 - v_EntryBar >= MaxBars then begin
+                buy to cover ( "SX_VS_TimeStop" ) next bar at Market;
+                ExitFired = 1;
+            end;
+        end;
+
+        { S-4 SP floor stop, else fixed SL stop }
+        if ExitFired = 0 then begin
+            if v_SP_Armed = True then
+                buy to cover ( "SX_VS_SP" ) next bar at v_SP_Floor_Price Stop
+            else if v_SL_Locked = True then
+                buy to cover ( "SX_VS_SL" ) next bar at v_SL_Level_Effective Stop;
+        end;
+
+    end;
+
+end;
+
+
+{ ============================================================
+  SECTION 10 - HUNT CIRCUIT BREAKER (on the bar the short closes)
+  1M-score exit -> count +1; Hunt_Max_Stops in a row -> disarm hunt.
+  Any other exit resets the count.
+  ============================================================ }
+
+if v_Prev_MP = -1 and MarketPosition <> -1 then begin
+    if v_Was_1M_Stop = True then begin
+        v_Hunt_StopCount = v_Hunt_StopCount + 1;
+        if v_Hunt_StopCount >= Hunt_Max_Stops then begin
+            v_Hunt_Active    = False;
+            v_Hunt_Low       = 0;
+            v_Hunt_StopCount = 0;
+        end;
+    end
+    else
+        v_Hunt_StopCount = 0;
+
+    v_Was_1M_Stop = False;
+end;
+
+v_Prev_MP = MarketPosition;

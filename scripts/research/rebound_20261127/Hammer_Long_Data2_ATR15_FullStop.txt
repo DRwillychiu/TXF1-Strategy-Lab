@@ -1,0 +1,270 @@
+{
+    Hammer_Long_v0.0.2
+    Data1: TXF1 1 minute. Data2: same TXF1, 60 minutes. IOG off. No pyramiding.
+    Bar timestamps are end times. Load at least 25 complete 60-minute bars for warmup.
+    Signal and indicator history use completed Data2 bars.
+    Use a prior-bar Wilder ATR(14) decline threshold across chart history.
+}
+
+Inputs:
+    ResearchEntrySlip(5),
+    DayEnd(1345),
+    NightEnd(500),
+    PrintAudit(true), FadeATRMult(1.5), AuditMissingTrades(true);
+
+Variables:
+    J(0), K(0), SwapValue(0),
+    MinuteKey(0), PriorKey(0),
+    LastData2Date(0), LastData2Time(-1), HistoryCount(0),
+    BlockOpen(0), BlockHigh(0), BlockLow(0), BlockClose(0),
+    BlockVolume(0), NewBlock(false), AuditDay(false), GapNow(false), SessionEnd(false),
+    MeanShort(0), TrendNow(0), TrendOld(0),
+    DropPoints(0), PriorATR(0), TrueRange60(0), ATRSeed(0),
+    MedianVolume(0), VolRatio(0),
+    WickSize(0), UpperWick(0), BodySize(0), CandidateStop(0), CandidateTarget(0),
+    DownWave(false), WasDownWave(false), WaveUsed(false),
+    SignalOK(false), Ready(false),
+    WickStop(0), ActiveStop(0), TargetPrice(0),
+    ResearchEntry(0),
+    Held60(0), WasLong(false),
+    StopMoved(false), TailArmed(false),
+    EntryInvalid(false), ExitGap(false), ExitAll(false),
+    OriginalHalf(false), TickSize(0);
+
+Arrays:
+    HistClose[25](0),
+    HistHigh[25](0),
+    HistLow[25](0),
+    HistVolume[25](0),
+    VolWindow[14](0);
+
+TickSize = MinMove / PriceScale;
+MinuteKey = DateToJulian(Date) * 1440
+    + IntPortion(Time / 100) * 60 + Mod(Time, 100);
+
+GapNow = PriorKey > 0 and MinuteKey - PriorKey <> 1;
+SessionEnd = Time = DayEnd or Time = NightEnd;
+
+NewBlock = BarStatus(2) = 2 and Date = Date of Data2
+    and Time = Time of Data2
+    and (Date <> LastData2Date or Time <> LastData2Time);
+
+AuditDay = AuditMissingTrades and (
+    Date = 1220222 or
+    Date = 1221011 or
+    Date = 1221212 or
+    Date = 1221220 or
+    Date = 1230627 or
+    Date = 1230628 or
+    Date = 1230706 or
+    Date = 1231127 or
+    Date = 1240102 or
+    Date = 1241030 or
+    Date = 1250303 or
+    Date = 1250925);
+if AuditDay then
+    Print("H60_SYNC d1date=", Date:7:0, " d1time=", Time:4:0,
+        " d2date=", (Date of Data2):7:0, " d2time=", (Time of Data2):4:0,
+        " d2status=", BarStatus(2):2:0, " accepted=", NewBlock,
+        " history=", HistoryCount:4:0);
+
+if NewBlock then begin
+    LastData2Date = Date;
+    LastData2Time = Time;
+    BlockOpen = Open of Data2;
+    BlockHigh = High of Data2;
+    BlockLow = Low of Data2;
+    BlockClose = Close of Data2;
+    BlockVolume = Volume of Data2;
+end;
+
+ExitGap = false;
+ExitAll = false;
+OriginalHalf = false;
+
+if MarketPosition = 1 then begin
+    if not WasLong then begin
+        Held60 = 0;
+        StopMoved = false;
+        TailArmed = false;
+        ResearchEntry = Open + ResearchEntrySlip;
+        EntryInvalid = Open <= WickStop or TargetPrice <= ResearchEntry;
+
+        if PrintAudit then
+            Print("H60_FILL date=", Date:7:0, " time=", Time:4:0,
+                " open=", Open:8:0, " stop=", WickStop:8:0,
+                " target=", TargetPrice:8:0, " invalid=", EntryInvalid);
+    end;
+
+
+    if SessionEnd or GapNow then
+        ExitGap = true
+    else if EntryInvalid then
+        ExitAll = true;
+end;
+
+if NewBlock then begin
+    Ready = HistoryCount >= 25;
+    SignalOK = false;
+
+    if Ready then begin
+        MeanShort = BlockClose;
+        for J = 1 to 4 begin
+            MeanShort = MeanShort + HistClose[J];
+        end;
+        MeanShort = MeanShort / 5;
+
+        DownWave = HistClose[1] < HistClose[5];
+        if not DownWave or not WasDownWave then
+            WaveUsed = false;
+
+
+        DropPoints = HistClose[5] - HistClose[1];
+
+        TrendNow = 0;
+        TrendOld = 0;
+        for J = 1 to 20 begin
+            TrendNow = TrendNow + HistClose[J];
+            TrendOld = TrendOld + HistClose[J + 5];
+        end;
+
+        for J = 1 to 14 begin
+            VolWindow[J] = HistVolume[J];
+        end;
+
+        for J = 2 to 14 begin
+            K = J;
+            while K > 1 begin
+                if VolWindow[K] < VolWindow[K - 1] then begin
+                    SwapValue = VolWindow[K];
+                    VolWindow[K] = VolWindow[K - 1];
+                    VolWindow[K - 1] = SwapValue;
+                    K = K - 1;
+                end else
+                    K = 1;
+            end;
+        end;
+
+        MedianVolume = (VolWindow[7] + VolWindow[8]) / 2;
+        VolRatio = 0;
+        if MedianVolume > 0 then
+            VolRatio = BlockVolume / MedianVolume;
+
+        WickSize = BlockClose - BlockLow;
+        BodySize = BlockOpen - BlockClose;
+        UpperWick = BlockHigh - MaxList(BlockOpen, BlockClose);
+        CandidateStop = IntPortion(BlockClose - WickSize / 3);
+        CandidateTarget = HistHigh[1];
+        for J = 2 to 5 begin
+            CandidateTarget = MaxList(CandidateTarget, HistHigh[J]);
+        end;
+
+        SignalOK = DownWave and PriorATR > 0
+            and DropPoints > FadeATRMult * PriorATR
+            and TrendNow <= TrendOld and BodySize > 0
+            and WickSize >= 2 * BodySize and UpperWick <= BodySize
+            and VolRatio >= 1.5;
+
+        if AuditDay then
+            Print("H60_GATE d2date=", (Date of Data2):7:0, " d2time=", (Time of Data2):4:0,
+                " drop_pts=", DropPoints:10:2, " prior_atr=", PriorATR:10:4,
+                " volume=", BlockVolume:12:0, " median14=", MedianVolume:12:1,
+                " volratio=", VolRatio:9:4, " down=", DownWave,
+                " atr_ok=", (PriorATR > 0 and DropPoints > FadeATRMult * PriorATR),
+                " trend_ok=", (TrendNow <= TrendOld), " red_body=", (BodySize > 0),
+                " lower_ok=", (WickSize >= 2 * BodySize), " upper_ok=", (UpperWick <= BodySize),
+                " volume_ok=", (VolRatio >= 1.5), " mp=", MarketPosition:2:0,
+                " used=", WaveUsed, " end=", SessionEnd, " pass=", SignalOK);
+
+        if PrintAudit then
+            Print("H60_BAR date=", Date:7:0, " time=", Time:4:0,
+                " drop_pts=", DropPoints:10:2, " prior_atr=", PriorATR:10:2,
+                " atr_mult=", FadeATRMult:6:2,
+                " volratio=", VolRatio:8:4, " body=", BodySize:8:0,
+                " wick=", WickSize:8:0, " upper=", UpperWick:8:0,
+                " ma20=", (TrendNow / 20):10:2,
+                " prior_ma20=", (TrendOld / 20):10:2,
+                " mp=", MarketPosition:2:0, " used=", WaveUsed,
+                " end=", SessionEnd, " pass=", SignalOK);
+
+        if MarketPosition = 1 then begin
+            Held60 = Held60 + 1;
+            if not ExitGap and not ExitAll then begin
+                if BlockClose <= ActiveStop
+                    or (Held60 >= 2 and BlockClose <= HistLow[1]) then
+                    ExitAll = true
+                else begin
+                    if Held60 = 2 and BlockLow <= WickStop
+                        and BlockClose > WickStop then begin
+                        ActiveStop = BlockLow;
+                        StopMoved = true;
+                    end;
+
+                    if not TailArmed and BlockClose > MeanShort then begin
+                        TailArmed = true;
+                        if CurrentContracts = 2 then
+                            OriginalHalf = true;
+                    end;
+                end;
+            end;
+        end else if SignalOK and not WaveUsed and not SessionEnd then begin
+            WickStop = CandidateStop;
+            ActiveStop = CandidateStop;
+            TargetPrice = CandidateTarget;
+            WaveUsed = true;
+            Buy ("H60Entry") 2 contracts next bar at market;
+        end;
+
+        WasDownWave = DownWave;
+    end;
+
+    { Update ATR only after the current signal and orders are evaluated. }
+    TrueRange60 = BlockHigh - BlockLow;
+    if HistoryCount > 0 then
+        TrueRange60 = MaxList(TrueRange60, AbsValue(BlockHigh - HistClose[1]),
+                            AbsValue(BlockLow - HistClose[1]));
+    if HistoryCount < 14 then begin
+        ATRSeed = ATRSeed + TrueRange60;
+        if HistoryCount = 13 then
+            PriorATR = ATRSeed / 14;
+    end else
+        PriorATR = (13 * PriorATR + TrueRange60) / 14;
+
+    for J = 25 downto 2 begin
+        HistClose[J] = HistClose[J - 1];
+        HistHigh[J] = HistHigh[J - 1];
+        HistLow[J] = HistLow[J - 1];
+        HistVolume[J] = HistVolume[J - 1];
+    end;
+
+    HistClose[1] = BlockClose;
+    HistHigh[1] = BlockHigh;
+    HistLow[1] = BlockLow;
+    HistVolume[1] = BlockVolume;
+    HistoryCount = MinList(HistoryCount + 1, 25);
+end;
+
+
+if MarketPosition = 1 then begin
+    if ExitGap then begin
+        Sell ("H60GapExit") next bar at market;
+        if PrintAudit then
+            Print("H60_GAP date=", Date:7:0, " time=", Time:4:0,
+                " qty=", CurrentContracts:2:0);
+    end else if ExitAll then
+        Sell ("H60ExitAll") next bar at market
+    else begin
+        if OriginalHalf then
+            Sell ("H60MAHalf") 1 contract next bar at market;
+
+        if StopMoved then
+            Sell ("H60MovedStop") next bar at ActiveStop stop;
+
+        if TailArmed and (CurrentContracts = 1 or OriginalHalf) then
+            Sell ("H60Target") 1 contract
+                next bar at (TargetPrice + TickSize) limit;
+    end;
+end;
+
+PriorKey = MinuteKey;
+WasLong = MarketPosition = 1;

@@ -1,0 +1,4 @@
+i,entry_time,entry,stop_pts,fill_bar_low,fill_bar_high,stop_min,stop_bar_tp1_cross,stop_bar_tp2_cross,stop_bar_order_unknown,peak_min,peak_pts,trough_min,trough_pts,draw_before_peak,best_close_min,best_close_pts,best_close_net,best_close_before_original_stop_net,orig_tp1_pts,orig_tp2_pts,original_net,selected,selected_net,best_tested_exit_net
+3366726,2025-03-05 00:05:00,22428.0,-6.0,-11.0,17.0,0,False,False,False,53,74.0,5,-59.0,-59.0,52,68.0,24700.647999999997,,19.0,38.0,-4898.76,stop_3,-9698.664,-3698.7839999999997
+3540343,2025-10-15 23:20:00,27520.0,-6.0,-19.0,7.0,0,False,False,False,3,3.0,32,-202.0,-35.0,3,-2.0,-3380.2639999999997,,10.0,20.0,-4980.232,stop_3,-9780.136,-3780.256
+3540367,2025-10-15 23:44:00,27400.0,-9.0,-2.0,15.0,5,False,False,False,43,63.0,8,-82.0,-82.0,42,56.0,19821.192,5421.4800000000005,30.0,59.0,-6178.288,stop_3,-13378.144,5421.4800000000005

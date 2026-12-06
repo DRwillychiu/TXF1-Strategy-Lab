@@ -1,0 +1,27 @@
+# 搶反彈研究：單檔 5 MB 以上只留筆電、不進 git（GitHub 單檔上限 100 MB）。
+# 由 scripts/research/rebound_20261127/rebound_git_prep_20261206.py 產生；檔案清單與 SHA-256 見 LOCAL_ONLY_FILES_20261206.csv。
+# 這些是中間研究輸出或交接壓縮包，可用同資料夾的程式＋筆電 1 分 K 原始資料重算。新增大檔後重跑該程式。
+
+/GAP_BRIDGE_SYNC_20261201.zip
+/early_minutes/events.csv
+/early_minutes/events_with_signal.csv
+/entry_execution/events.csv
+/fixedpct_out/events_X30_Y0.5.csv
+/gap_bridge/events.csv
+/gap_bridge/lots.csv
+/hammer/trades.csv
+/hammer_v009/baraudit_key0/bars.csv
+/handoff_codex/out/TXF1_rebound_codex_20261130.zip
+/handoff_codex/out/TXF1_rebound_codex_20261130.zip.001
+/handoff_codex/out/TXF1_rebound_codex_20261130.zip.002
+/handoff_codex/out/TXF1_rebound_codex_20261130.zip.003
+/handoff_codex/out/TXF1_rebound_data_20261130.zip
+/handoff_codex/out/TXF1_rebound_data_20261130.zip.001
+/handoff_codex/out/TXF1_rebound_data_20261130.zip.002
+/limit_loss_audit/lots.csv
+/oracle_full/events.csv
+/oracle_full/segments.csv
+/oracle_full/trades.csv
+/price_cap/added_events.csv
+/true_false_v2/events.csv
+/turn_out/features_5.csv

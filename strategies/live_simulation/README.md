@@ -12,13 +12,13 @@
 | **S1** NightMomentum | A 類時段型 | 純多 | **v2.7+StopHarden (SetStopContract + SL_Pct=1.50, 790T / +3,066,000 / PF 1.319 / MDD -22.3%)** | `LE_NM_` / `LX_NM_` | 2026-06-07 |
 | **S3** RapidPullbackShort | 多頭過熱拉回 | 純空 | **v2.0.4** | `SE_RPS_` / `SX_RPS_` | 2026-06-20 |
 | **S3_L** VolSqueezeLong | C 類波動率（純多）| 純多 | **v1.0 (W5 PASS, 5% portfolio cap)** | `LE_VS_` / `LX_VS_` | **2026-06-23** |
-| **S3_S** VolSqueezeShort | C 類波動率（純空）| 純空 | **v1.9.6-OPT-PROD (Anti-hunt + 5-param OPT, 71T / PF 1.749 / Rule#18 7/7 PASS, 3% cap)** | `SE_VS_` / `SX_VS_` / `SX_VS_1M_Exit` / `SX_VS_SP_Armed` | **2026-07-06**（升 v1.8.0→v1.9.6）|
+| **S3_S** VolSqueezeShort | C 類波動率（純空）| 純空 | **v0.2.1**（＝ v0.1.0 定案精簡版 ＋ 2027 行事曆；MC 102 筆／大台 4,137,600；`docs/decisions/S3S_v021_20261204.md`） | `SE_VS_` / `SX_VS_` / `SX_VS_1M_Exit` / `SX_VS_SP_Armed` | **2026-12-04**（v0.1.0→v0.2.1；11/21 v1.9.6→v0.1.0；7/6 v1.8.0→v1.9.6）|
 | **S16_S** MACrossShort | G 類動量交叉（純空）| 純空 | **v1.5 + SetStopContract + SL_Pct=1.00 (5M 崩盤/波動收割 sniper, v1.5 baseline: 112T / +2,006,800 / PF 1.775 / MDD -18.3% / 3% cap)** | `SE_MA_` / `SX_MA_` | 2026-07-10 promote / **2026-07-26 v1.5** |
 | **L5** BreakoutLong | 箱體回補做多（純多）| 純多 | **V1.1.0**（原上架版，2026-11-26 降為模擬；`docs/decisions/l5_demote_20261126.md`）| `BL_` | **2026-11-26** |
 
 ⚠️ **S3_L 部署 caveats**：portfolio 5% 上限 + 不可加 event filter + 已配對 S3_S。詳見 [S3_VolSqueezeLong_DEPLOYMENT.md](S3_VolSqueezeLong/S3_VolSqueezeLong_DEPLOYMENT.md)。
 
-⚠️ **S3_S 部署 caveats (v1.9.6-OPT-PROD)**：3% 上限（沿用 v1.8.0）+ 71T/6.5y ≈ 11 trades/yr + Anti-hunt L1+L2 預設 OFF 待實戰觀察 + T68 06-08 -120K MAE Cap parallel 評估。詳見 [S3_S_VolSqueezeShort_DEPLOYMENT.md](S3_S_VolSqueezeShort/S3_S_VolSqueezeShort_DEPLOYMENT.md) + [S3_S_VolSqueezeShort_strategy.md](S3_S_VolSqueezeShort/S3_S_VolSqueezeShort_strategy.md) + [S3_S_VolSqueezeShort_BOSS_VIEW.md](S3_S_VolSqueezeShort/S3_S_VolSqueezeShort_BOSS_VIEW.md)。
+⚠️ **S3_S 部署 caveats（v1.9.6-OPT-PROD 時期的紀錄，已被取代；現行 v0.2.1 見 DEPLOYMENT.md 頂端）**：3% 上限（沿用 v1.8.0）+ 71T/6.5y ≈ 11 trades/yr + Anti-hunt L1+L2 預設 OFF 待實戰觀察 + T68 06-08 -120K MAE Cap parallel 評估。詳見 [S3_S_VolSqueezeShort_DEPLOYMENT.md](S3_S_VolSqueezeShort/S3_S_VolSqueezeShort_DEPLOYMENT.md) + [S3_S_VolSqueezeShort_strategy.md](S3_S_VolSqueezeShort/S3_S_VolSqueezeShort_strategy.md) + [S3_S_VolSqueezeShort_BOSS_VIEW.md](S3_S_VolSqueezeShort/S3_S_VolSqueezeShort_BOSS_VIEW.md)。
 
 ⚠️ **S16_S 部署 caveats (v1.5)**：3% 上限 + ~20 trades/yr sniper + WR 25.89%（心理準備：連虧上限實測 10 次）+ 身分=崩盤/波動收割者（緩慢陰跌不參與）+ 參數凍結鐵則（禁止定期重最佳化）+ v1.5 SetStopContract+SL_Pct 停損硬化（2026-07-26）+ 模擬時鐘 2026-07-18 起算 30 筆。詳見 [S16_S_MACrossShort_DEPLOYMENT.md](S16_S_MACrossShort/S16_S_MACrossShort_DEPLOYMENT.md) + [S16_S_MACrossShort_BOSS_VIEW.md](S16_S_MACrossShort/S16_S_MACrossShort_BOSS_VIEW.md)。
 

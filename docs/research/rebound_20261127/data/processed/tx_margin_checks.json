@@ -1,0 +1,349 @@
+{
+  "n_announcements": 115,
+  "n_effective_dates": 74,
+  "parsed": 60,
+  "not_parsed": [
+    {
+      "effective": "2010-08-26",
+      "how": "not_found",
+      "title": "公告調整本公司臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)、臺灣50期貨"
+    },
+    {
+      "effective": "2011-08-23",
+      "how": "no_text",
+      "title": "公告調整臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)、臺灣50期貨契約("
+    },
+    {
+      "effective": "2011-09-08",
+      "how": "no_text",
+      "title": "公告調整本公司臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、黃金期貨契約(GDF)、臺幣黃金期"
+    },
+    {
+      "effective": "2012-01-18",
+      "how": "no_text",
+      "title": "因應春節假期，公告調整本公司臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)"
+    },
+    {
+      "effective": "2013-02-06",
+      "how": "no_text",
+      "title": "因應春節假期，公告調整本公司臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)"
+    },
+    {
+      "effective": "2014-01-27",
+      "how": "no_text",
+      "title": "因應春節假期，公告調整臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)、臺灣"
+    },
+    {
+      "effective": "2015-02-13",
+      "how": "no_text",
+      "title": "因應春節假期，公告調整臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)、臺灣"
+    },
+    {
+      "effective": "2016-02-03",
+      "how": "no_text",
+      "title": "因應春節假期，公告調整臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)、臺灣"
+    },
+    {
+      "effective": "2017-01-24",
+      "how": "no_text",
+      "title": "因應春節假期，公告調整臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)、臺灣"
+    },
+    {
+      "effective": "2018-02-12",
+      "how": "no_text",
+      "title": "因應春節假期，公告調整臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)、臺灣"
+    },
+    {
+      "effective": "2019-01-30",
+      "how": "no_text",
+      "title": "因應春節假期，公告調整臺股期貨契約(TX)、小型臺指期貨契約(MTX)、電子期貨契約(TE)、金融期貨契約(TF)、臺灣"
+    },
+    {
+      "effective": "2021-02-18",
+      "how": "not_found",
+      "title": "為加強市場運作安全，期交所於110年春節長假前調高股價指數類契約、匯率類契約、商品類契約及標的證券為受益憑證之股票類契約"
+    },
+    {
+      "effective": "?2014-04-25",
+      "how": "no_text",
+      "title": "期貨商辦理本公司授權歐洲期貨交易所上市臺股期貨及臺指選擇權之一天期期貨契約(以下簡稱本商品)到期交割部位轉入，本公司保證"
+    },
+    {
+      "effective": "?2024-10-30",
+      "how": "not_found",
+      "title": "因康芮颱風來襲，113年10月31日(星期四)臺灣期貨交易所集中交易市場休市乙日(包含一般交易時段及盤後交易時段)，店頭"
+    }
+  ],
+  "A_two_sources": [
+    {
+      "effective": "2020-01-31",
+      "n_sources": 2,
+      "agree_after": false
+    },
+    {
+      "effective": "2020-03-13",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2020-03-17",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2020-03-20",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2020-11-13",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2021-01-07",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2021-02-05",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2021-05-19",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2022-01-26",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2022-02-08",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2023-01-17",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2023-01-31",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2023-07-28",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-02-05",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-02-16",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-03-07",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-05-03",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-05-17",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-06-25",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-08-09",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-08-22",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-09-27",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-10-31",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2024-11-13",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-01-22",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-02-06",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-03-25",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-04-09",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-04-16",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-05-21",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-06-16",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-07-23",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-08-07",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-10-23",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-11-04",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2025-12-31",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-01-27",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-02-11",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-02-24",
+      "n_sources": 2,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-02-26",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-03-11",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-04-01",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-04-22",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-05-27",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-06-18",
+      "n_sources": 3,
+      "agree_after": true
+    },
+    {
+      "effective": "2026-08-12",
+      "n_sources": 3,
+      "agree_after": true
+    }
+  ],
+  "B_chain_gaps": [],
+  "C_current": {
+    "current_table": {
+      "clear": 519000,
+      "maint": 538000,
+      "init": 701000
+    },
+    "last_after": {
+      "init": 701000,
+      "maint": 538000,
+      "clear": 519000
+    },
+    "match": true
+  },
+  "D_known": [
+    {
+      "effective": "2024-08-22",
+      "expected_before": 265000,
+      "expected_after": 292000,
+      "got_before": 265000,
+      "got_after": 292000,
+      "match": true
+    },
+    {
+      "effective": "2025-08-07",
+      "expected_before": 339000,
+      "expected_after": 306000,
+      "got_before": 339000,
+      "got_after": 306000,
+      "match": true
+    },
+    {
+      "effective": "2026-06-18",
+      "expected_before": 578000,
+      "expected_after": 636000,
+      "got_before": 578000,
+      "got_after": 636000,
+      "match": true
+    }
+  ]
+}

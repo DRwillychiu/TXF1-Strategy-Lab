@@ -1,0 +1,11 @@
+feature,mixed,median,positive,median_ex_largest
+confirm_close_pos,6,-0.09187223276407339,2,-0.16666666666666669
+confirm_range,6,-6.5,2,-13.0
+confirm_recovery,6,-0.016193607377696373,3,-0.04381578618396409
+confirmation_low_above_signal,6,-1.75,2,-2.5
+planned_stop_distance,6,7.75,4,14.5
+price_above_pullback,6,6.0,4,10.0
+signal_amplitude,6,-0.013172947564808468,2,-0.025718238570903162
+signal_close_pos,6,0.02257613765476854,4,0.03959671975398149
+signal_volume,6,0.10208383537967947,4,0.074297369062432
+support,6,-1.1079009060944847,3,1.7450673174020395

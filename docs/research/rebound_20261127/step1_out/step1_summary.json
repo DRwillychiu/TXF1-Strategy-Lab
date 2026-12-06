@@ -1,0 +1,30 @@
+{
+  "source": ".cache\\quotes_merged\\TXF1_1min_merged_20261125.txt",
+  "first_night_session_date": "2017/5/15",
+  "txf1_2026_day_volume_mean": 66749,
+  "txf1_2026_day_volume_median": 62918,
+  "txf1_2026_days": 216,
+  "txf1_2026_1331_1345_volume_mean": 6030,
+  "rebalance_estimate_index_37854": [
+    {
+      "index_return": -0.01,
+      "rebalance_ntd": -3461600000,
+      "txf_contracts": -457
+    },
+    {
+      "index_return": -0.02,
+      "rebalance_ntd": -6923200000,
+      "txf_contracts": -914
+    },
+    {
+      "index_return": -0.03,
+      "rebalance_ntd": -10384800000,
+      "txf_contracts": -1372
+    },
+    {
+      "index_return": -0.05,
+      "rebalance_ntd": -17308000000,
+      "txf_contracts": -2286
+    }
+  ]
+}
