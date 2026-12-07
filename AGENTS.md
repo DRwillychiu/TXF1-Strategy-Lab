@@ -2,6 +2,12 @@
 
 本專案的正本守則是同資料夾的 **`CLAUDE.md`**。Codex 不會自動讀它，所以：
 
+## 完成條件（看產物，不看自述）
+
+- 同一套門檻在 `tools/verify_suite.py`。本機執行 `python tools/verify_suite.py`，結束碼必須是 0，輸出最後要有 `ALL PASS`。
+- 合併前打開 GitHub Actions 工作流程 `verify` 的那一次執行。作業系統必須是 `windows-latest`，步驟裡要有 `python tools/verify_suite.py`，結論是成功。只有 Linux 綠燈不算完成。
+- 實盤已經發生的問題仍登記在 `docs/registers/appear_problems.md`。工程缺陷在根目錄 `缺點.md`。
+
 1. **開工第一件事：完整讀 `CLAUDE.md`**，並遵守其中所有規則；它和本檔衝突時，以 `CLAUDE.md` 為準（全域安全規則除外）。
 2. `CLAUDE.md` 裡的 Claude 專用說法，在 Codex 這樣對應：
    - 「CLAUDE.md」＝本專案守則正本（改它之前先備份 `.bak_YYYYMMDD`，上限 300 行）

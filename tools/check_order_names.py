@@ -13,7 +13,12 @@ exit code 1 if any name is shared by 2+ statements.
 """
 import re, sys, collections
 
-PAT = re.compile(r'\b(Buy|Sell|SellShort|BuyToCover)\s*\(\s*"([^"]+)"\s*\)', re.I)
+# Longer verbs first. "sell short (" / "buy to cover (" are what L6 uses;
+# the no-space forms are what L1-L4 use. A pattern that misses the spaced
+# form reports 0 statements and used to print PASS without reading the file.
+PAT = re.compile(
+    r'\b(buy\s+to\s+cover|sell\s+short|buytocover|sellshort|buy|sell)\s*\(\s*"([^"]+)"\s*\)',
+    re.I)
 
 def strip_comments(s):
     # PowerLanguage comments: { ... } (multi-line) and // to end of line
@@ -44,11 +49,17 @@ def main(paths):
     for p in paths:
         uses = scan(p)
         dup = {k: v for k, v in uses.items() if len(v) > 1}
-        print(f"{p}: {len(uses)} order names, {sum(len(v) for v in uses.values())} statements")
+        n_stmt = sum(len(v) for v in uses.values())
+        print(f"{p}: {len(uses)} order names, {n_stmt} statements")
         for k, v in sorted(dup.items()):
             print(f"  [DUP] {k}: " + ", ".join(f"{t} line {n}" for t, n in v))
-        if dup: bad = 1
-        else: print("  [PASS] every order name is used by exactly one statement")
+        if dup:
+            bad = 1
+        elif n_stmt == 0:
+            print("  [FAIL] 0 order statements. Parser saw nothing, so this is not a pass.")
+            bad = 1
+        else:
+            print("  [PASS] every order name is used by exactly one statement")
     return bad
 
 if __name__ == '__main__':

@@ -18,7 +18,7 @@
 </context>
 
 <commands>
-- 全部檢查（推送前必跑）：`verify.bat` ＝ G0 文件＋G0b 版本同步＋G1 上架 .pla 規範＋委託名稱＋pytest
+- 全部檢查（推送前必跑，也是完成條件）：`tools/verify_suite.py`。`verify.bat` 只呼叫它。結束碼 0、輸出有 ALL PASS 才算過。GitHub Actions 在 windows-latest 跑同一支；只有 Linux 通過不算完成。
 - 單元測試：`python -m pytest -q -p no:cacheprovider tests`
 - MC 逐筆考題：`set TXF1_MIN_DATA=<1 分 K 檔>` 後跑 `tests/test_port_l2_v5_11.py`、`tests/test_port_l4_v14_10.py`（9/24 資料，約 70 秒）
 - 報表設定比對（G2）：`python tools/verify_settings.py <策略.pla> <MC 報表.xlsx>`

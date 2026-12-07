@@ -13,8 +13,6 @@ data/_taifex_cache/
 # derived cache from s16s_bars.py -- rebuildable, not source
 scripts/research/s16s_5min.csv
 
-scripts/research/s16s_5min.csv
-
 # Iron rule 3 backups (~/.claude/CLAUDE.md): copy before modifying any
 # spec / policy / strategy file. These are local safety copies -- git
 # history already holds the real record, so tracking them is redundant
