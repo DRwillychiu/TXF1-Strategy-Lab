@@ -80,6 +80,7 @@
   - .pla 註解裡的文字被當成參數：`test_inputs_match_pla`
   - L5 v19.9 出場名稱重複（MC 會停掉策略）：`tools/check_order_names.py`（verify.bat）
   - G1 掃的是 10/5 前的舊上架檔：`tests/test_verify_docs.py::test_live_folder_matches_live_versions`
+  - 檢查分三份寫、pre-commit 把 G0／G1 放在 exit 0 後面：`tests/test_verify_suite.py::test_entry_points_call_one_suite`
 - 邊界案例（應拒絕、停單或標「待確認」）：
   - 1 分 K 雜湊不符：拒絕使用結算日曆（`test_data_guard_rejects_wrong_version`）
   - 設定檔 ≠ .pla：載入時直接報錯（`txfcore/config/loader.py`）

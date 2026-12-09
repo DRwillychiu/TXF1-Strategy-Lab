@@ -1,1 +1,4 @@
+# What `python tools/verify_suite.py` needs on a clean machine.
 pytest>=8
+numpy>=1.24
+openpyxl>=3
