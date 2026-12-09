@@ -28,3 +28,8 @@
 - feedback_settlement_holiday_rule.md：推算結算日必驗國定假日
 - feedback_machine_name_policy.md：不要改 CLAUDE.md 的機器名標籤
 - project_adaptive_farmer_framework.md、project_s3s_*.md、project_s16s_v1220_campaign_state.md：策略與戰役狀態
+
+## 共用規則（所有 AI 同一套）
+
+- 全域規則只有一份，正本是 ops-state 的 `kit/01_全域_CLAUDE.md`（https://github.com/DRwillychiu/ops-state/blob/main/kit/01_全域_CLAUDE.md）。Claude Code、Codex、Gemini 在筆電分別讀 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.gemini/GEMINI.md`，內容同源。
+- 本檔只寫這個 repo 專屬的完成條件與禁區，不複製全域規則。兩邊衝突時，採較嚴格的一條。

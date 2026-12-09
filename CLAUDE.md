@@ -55,3 +55,8 @@
 - 實盤單只用來發現問題，不直接決定規則。規則改動前，先用 Python 全歷史量化問題大小（最大浮盈／浮虧、實拿比例、回吐、逐年、依波動分段），再設計、再用全歷史與 9/24 之後的樣本外驗證，並以同帳戶組合的回撤判定。原因：11/3–11/9 從單筆推出的 L2 v5.12 五項與 L4 保本，L4 保本經全歷史驗證反而變差（淨利 −21～−34%、回撤變大）；舊做法已歸檔 `docs/archive/thinking/old_approach_trade_patching_20261109.md`。
 - 一次派多個子 agent 前，先報時間與 token 並取得同意。原因：10/7 平行代理 token 用量過大，Willy 兩次要求停下。
 </project_rules>
+
+## 共用規則（所有 AI 同一套）
+
+- 全域規則只有一份，正本是 ops-state 的 `kit/01_全域_CLAUDE.md`（https://github.com/DRwillychiu/ops-state/blob/main/kit/01_全域_CLAUDE.md）。Claude Code、Codex、Gemini 在筆電分別讀 `~/.claude/CLAUDE.md`、`~/.codex/AGENTS.md`、`~/.gemini/GEMINI.md`，內容同源。
+- 本檔只寫這個 repo 專屬的完成條件與禁區，不複製全域規則。兩邊衝突時，採較嚴格的一條。
